@@ -1,0 +1,285 @@
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .movie-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        .movie-poster {
+            text-align: center;
+        }
+        
+        .movie-poster img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        
+        .movie-poster img:hover {
+            transform: scale(1.03);
+        }
+        
+        .movie-info {
+            padding: 0 30px;
+        }
+        
+        .movie-info h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .movie-info p {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .movie-info .info-label {
+            font-weight: bold;
+            color: #666;
+            min-width: 100px;
+            display: inline-block;
+        }
+        
+        .movie-info .movie-brief {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border-left: 4px solid #337ab7;
+        }
+        
+        .action-buttons {
+            margin-top: 30px;
+        }
+        
+        .action-buttons .btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .action-buttons .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .rating-form {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .rating-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .rating-form label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .rating-form input {
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+        }
+        
+        .rating-form .btn {
+            padding: 8px 25px;
+            border-radius: 4px;
+        }
+        
+        .stats {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        
+        .stats span {
+            margin: 0 15px;
+            font-size: 14px;
+        }
+        
+        .stats .stat-value {
+            font-weight: bold;
+            color: #337ab7;
+        }
+    </style>
+    <title>{{ obj.movie_name }} - 豆瓣电影推荐系统</title>
+</head>
+<body>
+<div class="Top">
+    <div class="NavMenu">
+        <div class="SubMenu">
+            <ul>
+                <li>
+                    <a href="/home/全部/">豆瓣电影展示</a>
+                    <a href="/home_reco/">系统推荐</a>
+                    <a href="/home_rating_reco/0/">评分推荐</a>
+                    <a href="/home_algorithm_reco/">算法推荐</a>
+                    <a href="/home_my_browse/">浏览记录</a>
+                    <a href="/home_my_favorites/">我的收藏</a>
+                    <a href="/home_my_likes/">我的点赞</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="Logo"></div>
+
+    <!--    个人工作台-->
+    <div class="UserInfo ShowMenu">
+        <a class="Face" href="#"><img src="{% static 'images/zqz.png' %}" alt="zhangqzh"/>{{user_name}}</a>
+        <div class="MenuSelect">
+            <a href="#">我的班务</a>
+            <a href="#">工作数据</a>
+            <a href="#">系统设置</a>
+            <div class="Line"></div>
+            <a href="/logout/">退出系统</a>
+        </div>
+    </div>
+</div>
+
+<div class="movie-container">
+    <div class="row">
+        <!-- 电影海报 -->
+        <div class="col-md-3 movie-poster">
+            <img src="{{ obj.movie_img }}" alt="{{ obj.movie_name }}">
+            <div class="caption" style="margin-top:15px;">
+                <h4>{{ obj.movie_name }}</h4>
+                <p><span class="label label-primary">{{ obj.movie_rate }}</span></p>
+            </div>
+        </div>
+        
+        <!-- 电影信息 -->
+        <div class="col-md-9 movie-info">
+            <h2>{{ obj.movie_name }}</h2>
+            
+            <p><span class="info-label">电影评分:</span> <span class="label label-success">{{ obj.movie_rate }}</span></p>
+            <p><span class="info-label">上映地区:</span> {{ obj.area }}</p>
+            <p><span class="info-label">上映时间:</span> {{ obj.date }}</p>
+            <p><span class="info-label">电影类型:</span> {{ obj.movie_type }}</p>
+            
+            <div class="movie-brief">
+                <p><span class="info-label">电影简介:</span> {{ obj.brief_introduction }}</p>
+            </div>
+            
+            <div class="stats">
+                <span>点赞: <span class="stat-value">{{ obj.likes }}</span></span>
+                <span>收藏: <span class="stat-value">{{ obj.favorites }}</span></span>
+            </div>
+            
+            <div class="action-buttons">
+                {% if not has_liked %}
+                    <a href="/movie_like/{{ obj.id }}/" class="btn btn-primary">
+                        <i class="fa fa-thumbs-up"></i> 点赞
+                    </a>
+                {% else %}
+                    <a href="/movie_unlike/{{ obj.id }}/" class="btn btn-danger">
+                        <i class="fa fa-thumbs-down"></i> 取消点赞
+                    </a>
+                {% endif %}
+                {% if not has_favorited %}
+                    <a href="/movie_favorite/{{ obj.id }}/" class="btn btn-success" style="margin-left:15px;">
+                        <i class="fa fa-star"></i> 收藏
+                    </a>
+                {% else %}
+                    <a href="/movie_unfavorite/{{ obj.id }}/" class="btn btn-warning" style="margin-left:15px;">
+                        <i class="fa fa-star-o"></i> 取消收藏
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- 评分表单 -->
+            <div class="rating-form">
+                <h4>我的评分</h4>
+                <form class="form-horizontal" action="/home_movie_detail/{{ obj.id }}/" method="post">
+                    <div class="form-group">
+                        <label for="rating" class="col-sm-2 control-label">评分</label>
+                        <div class="col-sm-4">
+                            <input type="text" class="form-control" id="rating" name="rating"
+                                   value="{{ rating_obj.rating }}">
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-primary">保存评分</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 评论表单 -->
+            <div class="comment-form" style="margin-top:40px;">
+                <h4>发表评论</h4>
+                <form class="form-horizontal" action="/home_movie_detail/{{ obj.id }}/" method="post">
+                    <div class="form-group">
+                        <label for="comment_content" class="col-sm-2 control-label">评论内容</label>
+                        <div class="col-sm-8">
+                            <textarea class="form-control" id="comment_content" name="comment_content" rows="4" placeholder="请输入您的评论..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-2 col-sm-8">
+                            <button type="submit" class="btn btn-primary">发表评论</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 评论列表 -->
+            <div class="comment-list" style="margin-top:40px;">
+                <h4>评论列表</h4>
+                {% if comments %}
+                    <div class="list-group">
+                        {% for comment in comments %}
+                            <div class="list-group-item">
+                                <div class="row">
+                                    <div class="col-md-10">
+                                        <h5 class="list-group-item-heading">
+                                            {{ comment.user_name }}
+                                        </h5>
+                                        <p class="list-group-item-text">{{ comment.content }}</p>
+                                    </div>
+                                    <div class="col-md-2 text-right">
+                                        <small class="text-muted">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info" role="alert">
+                        暂无评论，快来发表第一条评论吧！
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

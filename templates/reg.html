@@ -1,0 +1,69 @@
+{% load static %}
+
+<html>
+<head>
+    <title>注 册</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <script type="application/x-javascript">
+         addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false); function hideURLbar(){ window.scrollTo(0,1); }
+
+
+    </script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" type="text/css" media="all">
+    <link rel="stylesheet" href="{% static 'css/style2.css' %}" type="text/css" media="all">
+
+</head>
+
+
+<body>
+
+<h1>客户注册</h1>
+<div class="container w3layouts agileits">
+
+    <div>
+        <h2 style="margin-left:45%">注 册</h2>
+        <form action="/reg/" method="post">
+            <input id="name" type="text" name="name" placeholder="请输入用户名" required="">
+            <input id="password" type="password" name="password" placeholder="请输入密码" required="">
+            <input id="age" type="text" name="age" placeholder="请输入年龄" required="">
+<!--            <input id="types_interest" type="text" name="types_interest" placeholder="请输入兴趣电影" required="">-->
+
+            <div class="form-group" style="margin-left:-40px;color:white;">
+<!--                <label for="types_interest">兴趣电影:</label>-->
+                <select name="types_interest" id="types_interest" style="width:640px;font-size:17;color:white;background:rgba(255,255,255,0.15)">
+                    <option value="选择感兴趣的电影" name="d1_a1" style="color:white;background:black;">选择感兴趣的电影</option>
+                    <option value="爱情" name="d1_a2" style="color:white;background:black;">爱情</option>
+                    <option value="喜剧" name="d1_a3" style="color:white;background:black;">喜剧</option>
+                    <option value="普通话" name="d1_a4" style="color:white;background:black;">普通话</option>
+                    <option value="院线" name="d1_a5" style="color:white;background:black;">院线</option>
+                    <option value="枪战" name="d1_a6" style="color:white;background:black;">枪战</option>
+                    <option value="犯罪" name="d1_a7" style="color:white;background:black;">犯罪</option>
+                    <option value="悬疑" name="d1_a7" style="color:white;background:black;">悬疑</option>
+                    <option value="华语" name="d1_a7" style="color:white;background:black;">华语</option>
+                    <option value="科幻" name="d1_a7" style="color:white;background:black;">科幻</option>
+                    <option value="动作" name="d1_a7" style="color:white;background:black;">动作</option>
+                    <option value="热门" name="d1_a7" style="color:white;background:black;">热门</option>
+                    <option value="经典" name="d1_a7" style="color:white;background:black;">经典</option>
+                    <option value="可播放" name="d1_a7" style="color:white;background:black;">可播放</option>
+                    <option value="豆瓣高分" name="d1_a7" style="color:white;background:black;">豆瓣高分</option>
+                    <option value="日本" name="d1_a7" style="color:white;background:black;">日本</option>
+                    <option value="欧美" name="d1_a7" style="color:white;background:black;">欧美</option>
+                    <option value="冷门佳片" name="d1_a7" style="color:white;background:black;">冷门佳片</option>
+                    <option value="恐怖" name="d1_a7" style="color:white;background:black;">恐怖</option>
+                </select>
+            </div>
+
+            <div class="send-button w3layouts agileits">
+                <input type="submit" value="免费注册">
+            </div>
+        </form>
+
+        <div class="clear"></div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+</body>
+</html>

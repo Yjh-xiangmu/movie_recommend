@@ -1,0 +1,4 @@
+Django==3.2.25
+numpy==1.19.5
+PyMySQL==1.0.2
+texttable==1.7.0

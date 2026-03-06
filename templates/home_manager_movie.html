@@ -1,0 +1,125 @@
+{% load static %}
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+            <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
+<link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <!--<script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>-->
+    <title>豆瓣电影推荐系统后台</title>
+</head>
+<body>
+<div class="Top">
+    <div class="NavMenu">
+        <div class="SubMenu">
+            <ul>
+                <li>
+                    <a href="/home_manager/">用户管理</a>
+                    <ul>
+                        <li>
+                            <a href="/manager_add_user/">增加用户</a>
+                            <a href="">编辑用户</a>
+                            <a href="">删除用户</a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/home_manager_movie/">电影管理</a>
+                    <ul>
+                        <li>
+                            <a href="/manager_add_movie/">增加电影</a>
+                            <a href="">编辑电影</a>
+                            <a href="">删除电影</a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/home_manager_echars_type/">数据可视化</a>
+                    <ul>
+                        <li>
+                            <a href="/home_manager_echars_type/">电影类型矩形图</a>
+                            <a href="/home_manager_echars_rate/">电影评分饼图</a>
+                            <a href="/home_manager_echars_rate2/">电影评分柱状图</a>
+                            <a href="/home_manager_echars_area/">上映地区漏斗图</a>
+                            <a href="/home_manager_echars_date">上映时间折线图图</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="Logo"></div>
+
+    <!--    个人工作台-->
+    <div class="UserInfo ShowMenu">
+
+        <a class="Face" href="#"><img src="{% static 'images/zqz.png' %}" alt="zhangqzh"/>{{user_name}}</a>
+        <div class="MenuSelect">
+            <a href="#">我的班务</a>
+            <a href="#">工作数据</a>
+            <a href="#">系统设置</a>
+            <div class="Line"></div>
+            <a href="/logout_manager/">退出系统</a>
+        </div>
+    </div>
+
+
+</div>
+<div style="margin-left:10%;">
+    <h1>电影管理</h1>
+</div>
+
+<div style="width:1000px;margin-top:50px;margin-left:22%;text-align:center;">
+
+        <table class="table table-striped">
+        <tr>
+            <th style="text-align: center;">序号</th>
+            <th style="text-align: center;">电影名称</th>
+            <th style="text-align: center;">评分</th>
+            <th style="text-align: center;">地区</th>
+            <th style="text-align: center;">上映时间</th>
+            <th style="text-align: center;">类型</th>
+            <th style="text-align: center;">操作</th>
+        </tr>
+        {% for movie in movie_li %}
+        <tr>
+            <td align="center">{{ forloop.counter }}</td>
+            <td align="center">{{ movie.movie_name }}</td>
+            <td align="center">{{ movie.movie_rate }}</td>
+            <td align="center">{{ movie.area }}</td>
+            <td align="center">{{ movie.date }}</td>
+            <td align="center">{{ movie.movie_type }}</td>
+            <td align="center">
+                <a href="/manager_edit_movie/{{ movie.id }}/" class="btn btn-info">编辑</a>
+                <a href="/manager_del_movie/{{ movie.id }}/" class="btn btn-danger">删除</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+    {# 实现分页标签的代码 #}
+    {# 这里使用 bootstrap 渲染页面 #}
+    <div id="pages" class="text-center">
+        <nav>
+            <ul class="pagination">
+                <li class="step-links">
+                    {% if movie_li.has_previous %}
+                    <a class='active' href="?page={{ movie_li.previous_page_number }}">上一页</a>
+                    {% endif %}
+
+                    <span class="current">
+                    Page {{ movie_li.number }} of {{ movie_li.paginator.num_pages }}</span>
+
+                    {% if movie_li.has_next %}
+                    <a class='active' href="?page={{ movie_li.next_page_number }}">下一页</a>
+                    {% endif %}
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+</body>
+</html>
