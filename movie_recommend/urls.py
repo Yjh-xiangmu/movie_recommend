@@ -59,10 +59,39 @@ urlpatterns = [
     re_path(r'^home_manager_echars_date/', views.home_manager_echars_date),  # 上映时间折线图
     re_path(r'^date_data/', views.date_data),
     re_path(r'^logout_manager/', views.logout_manager),
+    # 评影人前台注册
+    re_path(r'^reg_critic/', views.reg_critic),
 
+    # 评影人后台审核
+    re_path(r'^home_manager_critic_audit/', views.home_manager_critic_audit),
+    re_path(r'^manager_approve_critic/(\d+)/', views.manager_approve_critic),
+    re_path(r'^manager_reject_critic/(\d+)/', views.manager_reject_critic),
     # 电影操作
     re_path(r'^movie_like/(\d+)/', views.movie_like),  # 电影点赞
     re_path(r'^movie_unlike/(\d+)/', views.movie_unlike),  # 取消电影点赞
     re_path(r'^movie_favorite/(\d+)/', views.movie_favorite),  # 电影收藏
     re_path(r'^movie_unfavorite/(\d+)/', views.movie_unfavorite),  # 取消电影收藏
+
+# 评影人后台审核
+    re_path(r'^home_manager_critic_audit/', views.home_manager_critic_audit),
+    re_path(r'^manager_approve_critic/(\d+)/', views.manager_approve_critic),
+    re_path(r'^manager_reject_critic/(\d+)/', views.manager_reject_critic),
+    # 账号状态管理
+    re_path(r'^manager_ban_user/(\d+)/', views.manager_ban_user),
+    re_path(r'^manager_unban_user/(\d+)/', views.manager_unban_user),
+
+    # 系统管理 (大厅与组件)
+    re_path(r'^home_manager_sys/', views.home_manager_sys),
+    re_path(r'^manager_add_announcement/', views.manager_add_announcement),
+    re_path(r'^manager_edit_announcement/(\d+)/', views.manager_edit_announcement),
+    re_path(r'^manager_del_announcement/(\d+)/', views.manager_del_announcement),
+    re_path(r'^manager_add_carousel/', views.manager_add_carousel),
+    re_path(r'^manager_edit_carousel/(\d+)/', views.manager_edit_carousel),
+    re_path(r'^manager_del_carousel/(\d+)/', views.manager_del_carousel),
+# 电影论坛
+    re_path(r'^forum_index/', views.forum_index),
+    re_path(r'^forum_post_detail/(\d+)/', views.forum_post_detail),
+    re_path(r'^forum_like_post/(\d+)/', views.forum_like_post),
+    re_path(r'^home_my_posts/', views.home_my_posts),
+    re_path(r'^delete_my_post/(\d+)/', views.delete_my_post),
 ]

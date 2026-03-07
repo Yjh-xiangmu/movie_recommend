@@ -1,125 +1,152 @@
 {% load static %}
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-
     <meta charset="UTF-8">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
-            <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
-<link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
-    <!--<script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>-->
-    <title>豆瓣电影推荐系统后台</title>
+    <title>电影管理 - 现代化后台中枢</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root { --theme-blue: #1890ff; --sidebar-bg: #001529; --sidebar-text: rgba(255,255,255,0.65); --sidebar-hover: #ffffff; --bg-color: #f0f2f5; --card-bg: #ffffff; --header-height: 60px; --sidebar-width: 240px; }
+        body { margin: 0; background-color: var(--bg-color); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #333; }
+        a { text-decoration: none !important; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background-color: var(--sidebar-bg); z-index: 1000; box-shadow: 2px 0 8px 0 rgba(29,35,41,.05); transition: all 0.3s; }
+        .logo { height: var(--header-height); line-height: var(--header-height); text-align: center; font-size: 18px; font-weight: bold; color: #fff; background: #002140; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px;}
+        .menu { padding: 10px 0; }
+        .menu-item { display: block; padding: 15px 24px; color: var(--sidebar-text); font-size: 15px; transition: all 0.3s; display: flex; align-items: center; }
+        .menu-item i { margin-right: 12px; width: 16px; text-align: center; font-size: 16px;}
+        .menu-item:hover { color: var(--sidebar-hover); background: transparent; }
+        .menu-item.active { background-color: var(--theme-blue); color: #fff; }
+
+        .header { position: fixed; top: 0; right: 0; left: var(--sidebar-width); height: var(--header-height); background: #fff; box-shadow: 0 1px 4px rgba(0,21,41,.08); z-index: 999; display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; }
+        .user-info { display: flex; align-items: center; color: #333; font-weight: 500;}
+        .user-info img { width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; }
+        .logout-btn { color: #f5222d; margin-left: 25px; font-size: 14px; transition: 0.2s;}
+        .logout-btn:hover { color: #cf1322; }
+
+        .main-content { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding: 24px; min-height: calc(100vh - var(--header-height)); }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-title { font-size: 20px; font-weight: 600; margin: 0; color: #000; }
+
+        .admin-card { background: var(--card-bg); border-radius: 4px; padding: 24px; box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12), 0 5px 12px 4px rgba(0,0,0,0.09); }
+
+        .custom-table { width: 100%; border-collapse: collapse; }
+        .custom-table th { background: #fafafa; padding: 16px; border-bottom: 1px solid #e8e8e8; font-weight: 600; color: #262626; text-align: left; }
+        .custom-table td { padding: 16px; border-bottom: 1px solid #e8e8e8; color: #595959; vertical-align: middle; }
+        .custom-table tr:hover td { background: #e6f7ff; }
+
+        .btn-action { padding: 4px 12px; border-radius: 4px; font-size: 13px; border: 1px solid transparent; cursor: pointer; transition: 0.3s; margin-right: 8px; display: inline-block;}
+        .btn-edit { background: #fff; border-color: #d9d9d9; color: #333; }
+        .btn-edit:hover { color: var(--theme-blue); border-color: var(--theme-blue); }
+        .btn-del { background: #fff; border-color: #d9d9d9; color: #f5222d; }
+        .btn-del:hover { color: #f5222d; border-color: #f5222d; background: #fff1f0; }
+        .btn-primary-add { background: var(--theme-blue); color: #fff; padding: 8px 16px; border-radius: 4px; font-size: 14px; display: inline-flex; align-items: center; border: none; box-shadow: 0 2px 0 rgba(0,0,0,0.045);}
+        .btn-primary-add:hover { background: #40a9ff; color: #fff; }
+
+        .movie-thumb { height: 60px; width: 45px; object-fit: cover; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); transition: 0.3s; cursor: pointer; }
+        .movie-thumb:hover { transform: scale(2); box-shadow: 0 4px 12px rgba(0,0,0,0.2); position: relative; z-index: 10; }
+
+        .badge-type { background: #e6f7ff; color: #1890ff; border: 1px solid #91d5ff; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .score-text { color: #faad14; font-weight: bold; }
+
+        .modern-pagination { margin-top: 24px; text-align: right; }
+        .modern-pagination .pagination { margin: 0; }
+        .modern-pagination .pagination > li > a, .modern-pagination .pagination > li > span { margin-left: 8px; border-radius: 4px; color: #595959; border: 1px solid #d9d9d9; }
+        .modern-pagination .pagination > .active > span { background: var(--theme-blue); border-color: var(--theme-blue); color: #fff; }
+        .modern-pagination .pagination > li > a:hover { color: var(--theme-blue); border-color: var(--theme-blue); }
+    </style>
 </head>
 <body>
-<div class="Top">
-    <div class="NavMenu">
-        <div class="SubMenu">
-            <ul>
-                <li>
-                    <a href="/home_manager/">用户管理</a>
-                    <ul>
-                        <li>
-                            <a href="/manager_add_user/">增加用户</a>
-                            <a href="">编辑用户</a>
-                            <a href="">删除用户</a>
-                        </li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="/home_manager_movie/">电影管理</a>
-                    <ul>
-                        <li>
-                            <a href="/manager_add_movie/">增加电影</a>
-                            <a href="">编辑电影</a>
-                            <a href="">删除电影</a>
-                        </li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="/home_manager_echars_type/">数据可视化</a>
-                    <ul>
-                        <li>
-                            <a href="/home_manager_echars_type/">电影类型矩形图</a>
-                            <a href="/home_manager_echars_rate/">电影评分饼图</a>
-                            <a href="/home_manager_echars_rate2/">电影评分柱状图</a>
-                            <a href="/home_manager_echars_area/">上映地区漏斗图</a>
-                            <a href="/home_manager_echars_date">上映时间折线图图</a>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
+
+<div class="sidebar">
+    <div class="logo"><i class="fa fa-cogs"></i> 影院管理中枢</div>
+    <div class="menu">
+        <a href="/home_manager/" class="menu-item"><i class="fa fa-users"></i> <span>用户管理</span></a>
+        <a href="/home_manager_movie/" class="menu-item active"><i class="fa fa-film"></i> <span>电影管理</span></a>
+        <a href="/home_manager_echars_type/" class="menu-item"><i class="fa fa-bar-chart"></i> <span>数据统计</span></a>
+        <a href="/home_manager_critic_audit/" class="menu-item"><i class="fa fa-id-card-o"></i> <span>评影人审核</span></a>
+        <a href="/home_manager_sys/" class="menu-item"><i class="fa fa-desktop"></i> <span>系统管理(公告/轮播)</span></a>
     </div>
-
-    <div class="Logo"></div>
-
-    <!--    个人工作台-->
-    <div class="UserInfo ShowMenu">
-
-        <a class="Face" href="#"><img src="{% static 'images/zqz.png' %}" alt="zhangqzh"/>{{user_name}}</a>
-        <div class="MenuSelect">
-            <a href="#">我的班务</a>
-            <a href="#">工作数据</a>
-            <a href="#">系统设置</a>
-            <div class="Line"></div>
-            <a href="/logout_manager/">退出系统</a>
-        </div>
-    </div>
-
-
-</div>
-<div style="margin-left:10%;">
-    <h1>电影管理</h1>
 </div>
 
-<div style="width:1000px;margin-top:50px;margin-left:22%;text-align:center;">
+<div class="header">
+    <div class="user-info">
+        <img src="{% static 'images/zqz.png' %}" alt="管理员">
+        <span>管理员：{{ user_name }}</span>
+        <a href="/logout_manager/" class="logout-btn"><i class="fa fa-sign-out"></i> 安全退出</a>
+    </div>
+</div>
 
-        <table class="table table-striped">
-        <tr>
-            <th style="text-align: center;">序号</th>
-            <th style="text-align: center;">电影名称</th>
-            <th style="text-align: center;">评分</th>
-            <th style="text-align: center;">地区</th>
-            <th style="text-align: center;">上映时间</th>
-            <th style="text-align: center;">类型</th>
-            <th style="text-align: center;">操作</th>
-        </tr>
-        {% for movie in movie_li %}
-        <tr>
-            <td align="center">{{ forloop.counter }}</td>
-            <td align="center">{{ movie.movie_name }}</td>
-            <td align="center">{{ movie.movie_rate }}</td>
-            <td align="center">{{ movie.area }}</td>
-            <td align="center">{{ movie.date }}</td>
-            <td align="center">{{ movie.movie_type }}</td>
-            <td align="center">
-                <a href="/manager_edit_movie/{{ movie.id }}/" class="btn btn-info">编辑</a>
-                <a href="/manager_del_movie/{{ movie.id }}/" class="btn btn-danger">删除</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
+<div class="main-content">
+    <div class="page-header">
+        <h2 class="page-title">电影数据管理</h2>
+        <a href="/manager_add_movie/" class="btn-primary-add"><i class="fa fa-plus" style="margin-right: 6px;"></i> 添加新电影</a>
+    </div>
 
+    <div class="admin-card">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th width="6%">ID</th>
+                    <th width="8%">海报</th>
+                    <th width="18%">电影名称</th>
+                    <th width="8%">评分</th>
+                    <th width="15%">分类</th>
+                    <th width="15%">地区 / 上映时间</th>
+                    <th width="15%">互动数据</th>
+                    <th width="15%">系统操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movie in movie_li %}
+                <tr>
+                    <td>{{ movie.id }}</td>
+                    <td>
+                        <img src="{{ movie.movie_img }}" alt="海报" class="movie-thumb" title="悬停放大查看">
+                    </td>
+                    <td style="font-weight: 600; color: #262626;">{{ movie.movie_name }}</td>
+                    <td class="score-text">{{ movie.movie_rate }}</td>
+                    <td><span class="badge-type">{{ movie.movie_type|truncatechars:10 }}</span></td>
+                    <td style="font-size: 13px; color: #8c8c8c;">
+                        <div>{{ movie.area }}</div>
+                        <div>{{ movie.date }}</div>
+                    </td>
+                    <td style="font-size: 13px; color: #595959;">
+                        <div><i class="fa fa-thumbs-o-up"></i> 点赞: {{ movie.likes }}</div>
+                        <div><i class="fa fa-star-o"></i> 收藏: {{ movie.favorites }}</div>
+                    </td>
+                    <td>
+                        <a href="/manager_edit_movie/{{ movie.id }}/" class="btn-action btn-edit"><i class="fa fa-edit"></i> 编辑</a>
+                        <a href="/manager_del_movie/{{ movie.id }}/" class="btn-action btn-del" onclick="return confirm('确定要删除《{{ movie.movie_name }}》吗？删除后相关评论也会被清理！');"><i class="fa fa-trash-o"></i> 删除</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 60px; color: #999;">
+                        <i class="fa fa-film" style="font-size: 40px; margin-bottom: 10px; color: #d9d9d9; display: block;"></i>
+                        暂无电影数据，快去添加吧！
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-    {# 实现分页标签的代码 #}
-    {# 这里使用 bootstrap 渲染页面 #}
-    <div id="pages" class="text-center">
-        <nav>
-            <ul class="pagination">
-                <li class="step-links">
+        <div class="modern-pagination">
+            <nav>
+                <ul class="pagination">
                     {% if movie_li.has_previous %}
-                    <a class='active' href="?page={{ movie_li.previous_page_number }}">上一页</a>
+                        <li><a href="?page={{ movie_li.previous_page_number }}">上一页</a></li>
                     {% endif %}
-
-                    <span class="current">
-                    Page {{ movie_li.number }} of {{ movie_li.paginator.num_pages }}</span>
-
+                    <li class="active"><span>第 {{ movie_li.number }} 页 / 共 {{ movie_li.paginator.num_pages }} 页</span></li>
                     {% if movie_li.has_next %}
-                    <a class='active' href="?page={{ movie_li.next_page_number }}">下一页</a>
+                        <li><a href="?page={{ movie_li.next_page_number }}">下一页</a></li>
                     {% endif %}
-                </li>
-            </ul>
-        </nav>
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>
+
 </body>
 </html>

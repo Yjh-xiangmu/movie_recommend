@@ -1,92 +1,108 @@
 {% load static %}
-<html lang="en">
+<html lang="zh-CN">
 <head>
-
     <meta charset="UTF-8">
-    <meta name="referrer" content="no-referrer" />
-<link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <meta name="referrer" content="no-referrer"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
     <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <title>我的点赞 - 个人中心</title>
 
-    <title>我的点赞 - 豆瓣电影推荐系统</title>
+    <style>
+        :root { --bg-color: #f4f5f7; --card-bg: #ffffff; --primary-color: #fb7299; --text-main: #222222; --text-muted: #99a2aa; --nav-height: 64px; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: -apple-system, Arial, sans-serif; padding-top: var(--nav-height); }
+        a { text-decoration: none !important; color: inherit; }
+
+        .bili-nav { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .nav-brand { font-size: 20px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px;}
+        .nav-links { display: flex; gap: 20px; margin-left: 30px; }
+        .nav-links a { color: var(--text-main); font-size: 14px; font-weight: 500; display: flex; align-items: center; height: var(--nav-height); border-bottom: 3px solid transparent; }
+        .nav-links a:hover { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .user-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-main); font-size: 14px;}
+        .user-menu img { width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e9ef;}
+
+        .space-container { max-width: 1100px; margin: 30px auto; display: flex; gap: 20px; align-items: flex-start; }
+
+        .sidebar { width: 220px; flex-shrink: 0; background: var(--card-bg); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); overflow: hidden; }
+        .sidebar-header { padding: 30px 20px 20px; text-align: center; border-bottom: 1px solid #f4f5f7; }
+        .sidebar-header img { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--primary-color); margin-bottom: 10px; }
+        .sidebar-header h4 { margin: 0; font-size: 16px; font-weight: bold; }
+
+        .sidebar-menu { display: flex; flex-direction: column; padding: 10px 0; }
+        .sidebar-menu a { padding: 15px 25px; font-size: 14px; color: var(--text-main); transition: all 0.2s; display: flex; align-items: center; gap: 10px;}
+        .sidebar-menu a:hover { background: #f4f5f7; color: var(--primary-color); }
+        .sidebar-menu a.active { background: var(--primary-color); color: #ffffff; font-weight: bold; }
+
+        .content-area { flex-grow: 1; background: var(--card-bg); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); padding: 30px; min-height: 600px; }
+        .content-title { font-size: 20px; font-weight: bold; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #f4f5f7; display: flex; align-items: center; gap: 10px; color: var(--primary-color);}
+
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+        .movie-card { display: block; cursor: pointer; }
+        .poster-wrapper { position: relative; width: 100%; padding-top: 135%; overflow: hidden; border-radius: 6px; background: #e3e5e7; margin-bottom: 10px; }
+        .poster-wrapper img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .movie-card:hover .poster-wrapper img { transform: scale(1.05); }
+        .movie-title { font-size: 14px; font-weight: 500; color: var(--text-main); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s;}
+        .movie-card:hover .movie-title { color: var(--primary-color); }
+
+        .empty-state { text-align: center; padding: 80px 0; color: var(--text-muted); }
+        .empty-state i { font-size: 60px; color: #e5e9ef; margin-bottom: 15px; }
+    </style>
 </head>
 <body>
-<div class="Top">
-    <div class="NavMenu">
-        <div class="SubMenu">
-            <ul>
-                <li>
-                    <a href="/home/全部/">豆瓣电影展示</a>
-                    <a href="/home_reco/">系统推荐</a>
-                    <a href="/home_rating_reco/0/">评分推荐</a>
-                    <a href="/home_algorithm_reco/">算法推荐</a>
-                    <a href="/home_my_browse/">浏览记录</a>
-                    <a href="/home_my_favorites/">我的收藏</a>
-                    <a href="/home_my_likes/">我的点赞</a>
-                </li>
-            </ul>
+
+<nav class="bili-nav">
+    <div style="display: flex; align-items: center;">
+        <div class="nav-brand"><i class="glyphicon glyphicon-film" style="color: var(--primary-color);"></i> 电影大厅</div>
+        <div class="nav-links">
+            <a href="/home/全部/">大厅首推</a>
+            <a href="/forum_index/">🔥 影迷社区</a>
+        </div>
+    </div>
+    <div class="user-menu" onclick="window.location.href='/home_my_likes/'">
+        <img src="{% static 'images/zqz.png' %}" alt="头像"/>
+        <span>{{ user_name }}</span>
+    </div>
+</nav>
+
+<div class="space-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'images/zqz.png' %}" alt="头像">
+            <h4>{{ user_name }}</h4>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/home_my_browse/"><i class="glyphicon glyphicon-time"></i> 历史浏览</a>
+            <a href="/home_my_favorites/"><i class="glyphicon glyphicon-star"></i> 我的收藏</a>
+            <a href="/home_my_likes/" class="active"><i class="glyphicon glyphicon-thumbs-up"></i> 我的点赞</a>
+            <a href="/home_my_posts/"><i class="glyphicon glyphicon-comment"></i> 我的发帖</a>
         </div>
     </div>
 
-    <div class="Logo"></div>
-
-    <!--    个人工作台-->
-    <div class="UserInfo ShowMenu">
-
-        <a class="Face" href="#"><img src="{% static 'images/zqz.png' %}" alt="zhangqzh"/>{{user_name}}</a>
-        <div class="MenuSelect">
-            <a href="#">我的班务</a>
-            <a href="#">工作数据</a>
-            <a href="#">系统设置</a>
-            <div class="Line"></div>
-            <a href="/logout/">退出系统</a>
+    <div class="content-area">
+        <div class="content-title">
+            <i class="glyphicon glyphicon-thumbs-up"></i> 我的点赞
         </div>
-    </div>
 
-
-</div>
-<div style="width:1000px;margin-top:50px;margin-left:22%;text-align:center">
-    <h3>我的点赞</h3>
-    <div class="row">
-        {% for movie in movie_li %}
-        <div class="col-sm-6 col-md-3">
-            <div class="thumbnail">
-                <div>
-                    <a href="/home_movie_detail/{{ movie.id }}/">
-                        <img src="{{ movie.movie_img }}" alt="{{ movie.movie_name }}" style="widht:70px;height:140px;">
-                    </a>
-
+        {% if movie_li %}
+        <div class="movie-grid">
+            {% for movie in movie_li %}
+            <div class="movie-card" onclick="window.location.href='/home_movie_detail/{{ movie.id }}/'">
+                <div class="poster-wrapper">
+                    <img src="{{ movie.movie_img }}" alt="{{ movie.movie_name }}" loading="lazy">
                 </div>
-                <div class="caption">
-                    <h5 style="font-weight: bold;">{{ movie.movie_name }}</h5>
-                    <p style="">{{movie.movie_rate}}  {{movie.movie_type}}</p>
-                </div>
+                <div class="movie-title">{{ movie.movie_name }}</div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
-
-    {# 实现分页标签的代码 #}
-    {# 这里使用 bootstrap 渲染页面 #}
-    <div id="pages" class="text-center">
-        <nav>
-            <ul class="pagination">
-                <li class="step-links">
-                    {% if movie_li.has_previous %}
-                    <a class='active' href="?page={{ movie_li.previous_page_number }}">上一页</a>
-                    {% endif %}
-
-                    <span class="current">
-                    Page {{ movie_li.number }} of {{ movie_li.paginator.num_pages }}</span>
-
-                    {% if movie_li.has_next %}
-                    <a class='active' href="?page={{ movie_li.next_page_number }}">下一页</a>
-                    {% endif %}
-                </li>
-            </ul>
-        </nav>
+        {% else %}
+        <div class="empty-state">
+            <i class="glyphicon glyphicon-thumbs-up"></i>
+            <p>还没有点赞过任何电影，遇到喜欢的不要吝啬点赞哦~</p>
+        </div>
+        {% endif %}
     </div>
 </div>
+
 </body>
 </html>

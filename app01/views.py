@@ -2,20 +2,39 @@ from django.shortcuts import render, HttpResponse, redirect
 from app01.models import User, UserManager,Movie,BrowseRecords,MovieRating,MovieLike,MovieFavorite,MovieComment
 import time,json
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage, InvalidPage
-
-
+import os
+from app01.models import User, UserManager,Movie,BrowseRecords,MovieRating,MovieLike,MovieFavorite,MovieComment, Carousel, Announcement,ForumPost, ForumComment, ForumPostLike
+# 用户登录
 # 用户登录
 def login(request):
     if request.method == "POST":
         name = request.POST.get("name")
         password = request.POST.get("password")
         user_objs = User.objects.filter(name=name).filter(password=password)
+
         if user_objs.exists():
             user_obj = user_objs.first()
+
+            # --- 1. 拦截待审核的评影人 ---
+            if hasattr(user_obj, 'role') and user_obj.role == 1:
+                return HttpResponse(
+                    "<script>alert('您的评影人账号正在审核中，管理员审核通过后方可登录！'); window.location.href='/login/';</script>")
+
+            # --- 2. 【重点新增】拦截被后台限制登录（拉黑）的用户 ---
+            if hasattr(user_obj, 'status') and user_obj.status == 1:
+                return HttpResponse(
+                    "<script>alert('很抱歉，您的账号已被管理员限制登录！如有疑问请联系客服。'); window.location.href='/login/';</script>")
+            # -----------------------------------------------------
+
             response = redirect("/home/全部/")
             response.set_signed_cookie("name", name)
             request.session['islogin'] = True
             return response
+        else:
+            # 可选：如果账号密码错误，也弹个窗提示一下
+            return HttpResponse(
+                "<script>alert('用户名或密码错误，请重新输入！'); window.history.back();</script>")
+
     return render(request, "login.html")
 
 
@@ -34,9 +53,42 @@ def reg(request):
     return render(request, "reg.html")
 
 
+# 评影人注册
+def reg_critic(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        password = request.POST.get("password")
+        age = request.POST.get("age")
+        types_interest = request.POST.get("types_interest")
+
+        # 处理资格证图片上传
+        credential_img_path = ""
+        img_file = request.FILES.get("credential_img")
+        if img_file:
+            # 将图片保存在 static/images/credentials 目录下
+            save_path = os.path.join('static', 'images', 'credentials', img_file.name)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            with open(save_path, 'wb') as f:
+                for chunk in img_file.chunks():
+                    f.write(chunk)
+            credential_img_path = f"/static/images/credentials/{img_file.name}"
+
+        # 创建用户，role 设为 1 (待审核)
+        obj = User.create(name, password, age, types_interest, role=1, credential_img=credential_img_path)
+        obj.save()
+        return redirect("/login/")
+
+    return render(request, "reg_critic.html")
+
 # 电影大厅
-def home(request,movie_type):
+# 电影大厅
+def home(request, movie_type):
     user_name = request.get_signed_cookie("name")
+
+    # --- 【新增：获取后台配置的轮播图和公告】 ---
+    carousels = Carousel.objects.all()
+    announcements = Announcement.objects.all().order_by("-created_at")
+    # ----------------------------------------
 
     if movie_type == "全部":  # 全部
         result = Movie.objects.all()
@@ -46,7 +98,7 @@ def home(request,movie_type):
 
     word = request.GET.get("word")
     if word:
-        if movie_type == "全部":  #全部
+        if movie_type == "全部":  # 全部
             result = Movie.objects.filter(movie_name__icontains=word)
             print(len(result))
         else:
@@ -65,7 +117,16 @@ def home(request,movie_type):
             return HttpResponse('找不到页面的内容')
         except EmptyPage:
             movie_li = paginator.page(paginator.num_pages)
-    return render(request, "home.html", {"movie_li": movie_li, "user_name": user_name,"movie_type":movie_type,"word":word})
+
+    # --- 【重点：把 carousels 和 announcements 传给前端页面】 ---
+    return render(request, "home.html", {
+        "movie_li": movie_li,
+        "user_name": user_name,
+        "movie_type": movie_type,
+        "word": word,
+        "carousels": carousels,
+        "announcements": announcements
+    })
 
 
 #详情页
@@ -93,6 +154,16 @@ def home_movie_detail(request,id):
     
     # 获取电影的评论
     comments = MovieComment.objects.filter(movie_id=id).order_by("-created_at")
+    comments_list = list(comments)  # 转为列表以支持自定义排序
+
+    # 为每个评论添加用户名和角色标识
+    for comment in comments_list:
+        user = User.objects.filter(id=comment.user_id).first()
+        comment.user_name = user.name if user else "未知用户"
+        comment.user_role = user.role if user else 0
+
+    # 【核心逻辑】对评论进行二次排序：正式评影人(role==2)排在最前面，同角色按时间倒序
+    comments_list.sort(key=lambda x: (x.user_role == 2, x.created_at), reverse=True)
     # 为每个评论添加用户名
     for comment in comments:
         user = User.objects.filter(id=comment.user_id).first()
@@ -1029,3 +1100,295 @@ def home_my_likes(request):
         except EmptyPage:
             movie_li = paginator.page(paginator.num_pages)
     return render(request, "home_my_likes.html", {"movie_li": movie_li, "user_name": user_name})
+# 管理员：评影人审核大厅
+def home_manager_critic_audit(request):
+    user_name = request.get_signed_cookie("name_manager")
+    # 筛选出所有状态为 1 (待审核) 的申请者
+    pending_critics = User.objects.filter(role=1)
+    return render(request, "manager_critic_audit.html", {"pending_critics": pending_critics, "user_name": user_name})
+
+# 管理员：批准评影人
+def manager_approve_critic(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.role = 2  # 将角色变更为正式评影人
+        user.save()
+    return redirect("/home_manager_critic_audit/")
+
+# 管理员：拒绝评影人
+def manager_reject_critic(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.role = 0  # 变回普通用户 (也可以选择直接删除)
+        user.save()
+    return redirect("/home_manager_critic_audit/")
+# ================= 评影人后台审核管理 =================
+
+# 1. 评影人审核大厅
+def home_manager_critic_audit(request):
+    user_name = request.get_signed_cookie("name_manager")
+    # 筛选出所有状态为 1 (待审核) 的申请者
+    pending_critics = User.objects.filter(role=1)
+    return render(request, "manager_critic_audit.html", {"pending_critics": pending_critics, "user_name": user_name})
+
+# 2. 批准评影人
+def manager_approve_critic(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.role = 2  # 状态 2 表示：正式认证评影人
+        user.save()
+    return redirect("/home_manager_critic_audit/")
+
+# 3. 拒绝评影人
+def manager_reject_critic(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.role = 0  # 状态 0 表示：打回普通用户（如果你想狠一点，也可以直接写 user.delete() 删号）
+        user.save()
+    return redirect("/home_manager_critic_audit/")
+
+# ================= 账号状态管理 =================
+def manager_ban_user(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.status = 1  # 1表示拉黑
+        user.save()
+    return redirect("/home_manager/")
+
+def manager_unban_user(request, id):
+    user = User.objects.filter(id=id).first()
+    if user:
+        user.status = 0  # 0表示正常
+        user.save()
+    return redirect("/home_manager/")
+
+
+# ================= 系统管理 (公告 & 轮播图) =================
+def home_manager_sys(request):
+    user_name = request.get_signed_cookie("name_manager")
+    carousels = Carousel.objects.all()
+    announcements = Announcement.objects.all().order_by("-created_at")
+    return render(request, "home_manager_sys.html", {"carousels": carousels, "announcements": announcements, "user_name": user_name})
+
+# --- 公告模块 ---
+def manager_add_announcement(request):
+    user_name = request.get_signed_cookie("name_manager")
+    if request.method == "POST":
+        title = request.POST.get("title")
+        content = request.POST.get("content")
+        obj = Announcement.create(title, content)
+        obj.save()
+        return redirect("/home_manager_sys/")
+    return render(request, "manager_sys_form.html", {"type": "announcement", "action": "add", "user_name": user_name})
+
+def manager_edit_announcement(request, id):
+    user_name = request.get_signed_cookie("name_manager")
+    obj = Announcement.objects.filter(id=id).first()
+    if request.method == "POST":
+        obj.title = request.POST.get("title")
+        obj.content = request.POST.get("content")
+        obj.save()
+        return redirect("/home_manager_sys/")
+    return render(request, "manager_sys_form.html", {"type": "announcement", "action": "edit", "obj": obj, "user_name": user_name})
+
+def manager_del_announcement(request, id):
+    Announcement.objects.filter(id=id).first().delete()
+    return redirect("/home_manager_sys/")
+
+# --- 轮播图模块 ---
+def manager_add_carousel(request):
+    user_name = request.get_signed_cookie("name_manager")
+    if request.method == "POST":
+        title = request.POST.get("title")
+        img_file = request.FILES.get("img_url")
+        img_url = ""
+        if img_file:
+            save_path = os.path.join('static', 'images', 'carousel', img_file.name)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            with open(save_path, 'wb') as f:
+                for chunk in img_file.chunks():
+                    f.write(chunk)
+            img_url = f"/static/images/carousel/{img_file.name}"
+        obj = Carousel.create(title, img_url)
+        obj.save()
+        return redirect("/home_manager_sys/")
+    return render(request, "manager_sys_form.html", {"type": "carousel", "action": "add", "user_name": user_name})
+
+def manager_edit_carousel(request, id):
+    user_name = request.get_signed_cookie("name_manager")
+    obj = Carousel.objects.filter(id=id).first()
+    if request.method == "POST":
+        obj.title = request.POST.get("title")
+        img_file = request.FILES.get("img_url")
+        if img_file:
+            save_path = os.path.join('static', 'images', 'carousel', img_file.name)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            with open(save_path, 'wb') as f:
+                for chunk in img_file.chunks():
+                    f.write(chunk)
+            obj.img_url = f"/static/images/carousel/{img_file.name}"
+        obj.save()
+        return redirect("/home_manager_sys/")
+    return render(request, "manager_sys_form.html", {"type": "carousel", "action": "edit", "obj": obj, "user_name": user_name})
+
+def manager_del_carousel(request, id):
+    Carousel.objects.filter(id=id).first().delete()
+    return redirect("/home_manager_sys/")
+
+
+# ================= 电影论坛前台 =================
+
+# 1. 论坛大厅（展示所有帖子，支持发帖）
+def forum_index(request):
+    user_name = request.get_signed_cookie("name")
+    current_user = User.objects.filter(name=user_name).first()
+
+    # 处理发帖逻辑
+    if request.method == "POST":
+        content = request.POST.get("content")
+        img_file = request.FILES.get("image")
+        img_url = ""
+        # 处理发帖带图
+        if img_file:
+            save_path = os.path.join('static', 'images', 'forum', img_file.name)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            with open(save_path, 'wb') as f:
+                for chunk in img_file.chunks():
+                    f.write(chunk)
+            img_url = f"/static/images/forum/{img_file.name}"
+
+        if content:
+            post = ForumPost.create(str(current_user.id), content, img_url)
+            post.save()
+        return redirect("/forum_index/")
+
+    # 获取所有帖子并倒序
+    posts = ForumPost.objects.all().order_by("-created_at")
+    posts_list = list(posts)
+
+    # 为每个帖子绑定发帖人信息（包含评影人标识）
+    for post in posts_list:
+        author = User.objects.filter(id=post.user_id).first()
+        post.author_name = author.name if author else "未知用户"
+        post.author_role = author.role if author else 0
+        # 检查当前用户是否点赞
+        post.has_liked = ForumPostLike.objects.filter(user_id=str(current_user.id), post_id=str(post.id)).exists()
+        # 统计评论数
+        post.comment_count = ForumComment.objects.filter(post_id=str(post.id)).count()
+
+    # 分页（每页10条）
+    paginator = Paginator(posts_list, 10)
+    page = request.GET.get('page')
+    try:
+        post_page = paginator.page(page)
+    except PageNotAnInteger:
+        post_page = paginator.page(1)
+    except (EmptyPage, InvalidPage):
+        post_page = paginator.page(paginator.num_pages)
+
+    return render(request, "forum_index.html",
+                  {"post_page": post_page, "user_name": user_name, "current_user": current_user})
+
+
+# 2. 帖子详情页（展示帖子 + 评论列表 + 发评论）
+def forum_post_detail(request, post_id):
+    user_name = request.get_signed_cookie("name")
+    current_user = User.objects.filter(name=user_name).first()
+
+    post = ForumPost.objects.filter(id=post_id).first()
+
+    # 获取发帖人信息
+    author = User.objects.filter(id=post.user_id).first()
+    post.author_name = author.name if author else "未知"
+    post.author_role = author.role if author else 0
+    post.has_liked = ForumPostLike.objects.filter(user_id=str(current_user.id), post_id=str(post.id)).exists()
+
+    # 处理发评论
+    if request.method == "POST":
+        content = request.POST.get("content")
+        if content:
+            comment = ForumComment.create(str(post.id), str(current_user.id), content)
+            comment.save()
+        return redirect(f"/forum_post_detail/{post.id}/")
+
+    # 获取所有评论（评影人置顶）
+    comments = ForumComment.objects.filter(post_id=str(post.id)).order_by("-created_at")
+    comments_list = list(comments)
+    for comment in comments_list:
+        c_author = User.objects.filter(id=comment.user_id).first()
+        comment.author_name = c_author.name if c_author else "未知"
+        comment.author_role = c_author.role if c_author else 0
+
+    # 评影人评论置顶排序
+    comments_list.sort(key=lambda x: (x.author_role == 2, x.created_at), reverse=True)
+
+    return render(request, "forum_post_detail.html", {"post": post, "comments": comments_list, "user_name": user_name})
+
+
+# 3. 帖子点赞 / 取消点赞
+def forum_like_post(request, post_id):
+    user_name = request.get_signed_cookie("name")
+    current_user = User.objects.filter(name=user_name).first()
+
+    ex = ForumPostLike.objects.filter(user_id=str(current_user.id), post_id=str(post_id))
+    post = ForumPost.objects.filter(id=post_id).first()
+
+    if ex:  # 已点赞 -> 取消赞
+        ex.delete()
+        if post.likes > 0:
+            post.likes -= 1
+            post.save()
+    else:  # 未点赞 -> 点赞
+        like = ForumPostLike.create(str(current_user.id), str(post_id))
+        like.save()
+        post.likes += 1
+        post.save()
+
+    # 智能跳转：从哪里点赞，就跳回哪里
+    referer = request.META.get('HTTP_REFERER', '/forum_index/')
+    return redirect(referer)
+
+
+# ================= 个人中心：我的发帖 =================
+def home_my_posts(request):
+    try:
+        user_name = request.get_signed_cookie("name")
+    except (KeyError, BadSignature):
+        return redirect("/login/")
+
+    # 获取当前用户
+    current_user = User.objects.filter(name=user_name).first()
+    if not current_user:
+        return redirect("/login/")
+
+    # 查出该用户发的所有帖子，按时间倒序
+    my_posts = ForumPost.objects.filter(user_id=str(current_user.id)).order_by("-created_at")
+
+    # 顺便统计一下每条帖子的评论数
+    for post in my_posts:
+        post.comment_count = ForumComment.objects.filter(post_id=str(post.id)).count()
+
+    return render(request, "home_my_posts.html", {
+        "user_name": user_name,
+        "my_posts": my_posts
+    })
+
+
+# 删除我的发帖
+def delete_my_post(request, post_id):
+    try:
+        user_name = request.get_signed_cookie("name")
+    except (KeyError, BadSignature):
+        return redirect("/login/")
+
+    current_user = User.objects.filter(name=user_name).first()
+    if current_user:
+        # 加上 user_id 的条件，防止恶意删除别人的帖子 (安全校验)
+        post = ForumPost.objects.filter(id=post_id, user_id=str(current_user.id)).first()
+        if post:
+            post.delete()
+            # 顺便把这篇帖子下的评论和点赞记录也清理掉，保持数据库干净
+            ForumComment.objects.filter(post_id=str(post_id)).delete()
+            ForumPostLike.objects.filter(post_id=str(post_id)).delete()
+
+    return redirect("/home_my_posts/")

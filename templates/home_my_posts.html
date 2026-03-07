@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <title>我的发帖 - 个人中心</title>
+
+    <style>
+        :root { --bg-color: #f4f5f7; --card-bg: #ffffff; --primary-color: #fb7299; --text-main: #222222; --text-muted: #99a2aa; --nav-height: 64px; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: -apple-system, Arial, sans-serif; padding-top: var(--nav-height); }
+        a { text-decoration: none !important; color: inherit; }
+
+        .bili-nav { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .nav-brand { font-size: 20px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px;}
+        .nav-links { display: flex; gap: 20px; margin-left: 30px; }
+        .nav-links a { color: var(--text-main); font-size: 14px; font-weight: 500; display: flex; align-items: center; height: var(--nav-height); border-bottom: 3px solid transparent; }
+        .nav-links a:hover { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .user-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-main); font-size: 14px;}
+        .user-menu img { width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e9ef;}
+
+        .space-container { max-width: 1100px; margin: 30px auto; display: flex; gap: 20px; align-items: flex-start; }
+
+        .sidebar { width: 220px; flex-shrink: 0; background: var(--card-bg); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); overflow: hidden; }
+        .sidebar-header { padding: 30px 20px 20px; text-align: center; border-bottom: 1px solid #f4f5f7; }
+        .sidebar-header img { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--primary-color); margin-bottom: 10px; }
+        .sidebar-header h4 { margin: 0; font-size: 16px; font-weight: bold; }
+
+        .sidebar-menu { display: flex; flex-direction: column; padding: 10px 0; }
+        .sidebar-menu a { padding: 15px 25px; font-size: 14px; color: var(--text-main); transition: all 0.2s; display: flex; align-items: center; gap: 10px;}
+        .sidebar-menu a:hover { background: #f4f5f7; color: var(--primary-color); }
+        .sidebar-menu a.active { background: var(--primary-color); color: #ffffff; font-weight: bold; }
+
+        .content-area { flex-grow: 1; background: var(--card-bg); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); padding: 30px; min-height: 600px; }
+        .content-title { font-size: 20px; font-weight: bold; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #f4f5f7; display: flex; align-items: center; gap: 10px; color: var(--primary-color);}
+
+        /* 帖子列表样式 */
+        .mypost-item { padding: 20px 0; border-bottom: 1px solid #f4f5f7; display: flex; justify-content: space-between; align-items: flex-start; transition: 0.3s; }
+        .mypost-item:last-child { border-bottom: none; }
+        .mypost-item:hover { background: #fafafa; padding-left: 10px; padding-right: 10px; border-radius: 8px; }
+        .mypost-content { flex-grow: 1; padding-right: 20px; cursor: pointer; }
+        .mypost-text { font-size: 15px; color: #333; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;}
+        .mypost-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 15px; }
+
+        .mypost-img { width: 100px; height: 100px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e9ef; flex-shrink: 0; margin-left: 15px;}
+
+        .btn-delete { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; padding: 5px 15px; border-radius: 4px; font-size: 13px; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-left: 20px;}
+        .btn-delete:hover { background: #f5222d; color: #fff; text-decoration: none;}
+
+        .empty-state { text-align: center; padding: 80px 0; color: var(--text-muted); }
+        .empty-state i { font-size: 60px; color: #e5e9ef; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<nav class="bili-nav">
+    <div style="display: flex; align-items: center;">
+        <div class="nav-brand"><i class="glyphicon glyphicon-film" style="color: var(--primary-color);"></i> 电影大厅</div>
+        <div class="nav-links">
+            <a href="/home/全部/">大厅首推</a>
+            <a href="/forum_index/">🔥 影迷社区</a>
+        </div>
+    </div>
+    <div class="user-menu" onclick="window.location.href='/home_my_posts/'">
+        <img src="{% static 'images/zqz.png' %}" alt="头像"/>
+        <span>{{ user_name }}</span>
+    </div>
+</nav>
+
+<div class="space-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'images/zqz.png' %}" alt="头像">
+            <h4>{{ user_name }}</h4>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/home_my_browse/"><i class="glyphicon glyphicon-time"></i> 历史浏览</a>
+            <a href="/home_my_favorites/"><i class="glyphicon glyphicon-star"></i> 我的收藏</a>
+            <a href="/home_my_likes/"><i class="glyphicon glyphicon-thumbs-up"></i> 我的点赞</a>
+            <a href="/home_my_posts/" class="active"><i class="glyphicon glyphicon-comment"></i> 我的发帖</a>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div class="content-title">
+            <i class="glyphicon glyphicon-comment"></i> 我的发帖 ({{ my_posts|length }})
+        </div>
+
+        {% if my_posts %}
+            <div class="mypost-list">
+                {% for post in my_posts %}
+                <div class="mypost-item">
+                    <div class="mypost-content" onclick="window.location.href='/forum_post_detail/{{ post.id }}/'">
+                        <div class="mypost-text">{{ post.content }}</div>
+                        <div class="mypost-meta">
+                            <span><i class="fa fa-clock-o"></i> {{ post.created_at|date:"Y-m-d H:i" }}</span>
+                            <span><i class="fa fa-thumbs-up"></i> {{ post.likes }} 赞</span>
+                            <span><i class="fa fa-commenting"></i> {{ post.comment_count }} 评论</span>
+                        </div>
+                    </div>
+
+                    {% if post.image_url %}
+                    <img src="{{ post.image_url }}" class="mypost-img" onclick="window.location.href='/forum_post_detail/{{ post.id }}/'" style="cursor: pointer;">
+                    {% endif %}
+
+                    <a href="/delete_my_post/{{ post.id }}/" class="btn-delete" onclick="return confirm('确定要删除这篇帖子吗？删除后评论也将被清空！');">
+                        <i class="fa fa-trash-o"></i> 删除
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa fa-file-text-o"></i>
+            <p>你还没有在社区发布过动态，快去和大家打个招呼吧~</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

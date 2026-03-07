@@ -1,133 +1,132 @@
 {% load static %}
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
-            <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
-<link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
-    <!--    <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>-->
-    <title>豆瓣电影推荐系统后台</title>
+    <title>编辑电影 - 现代化后台中枢</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root { --theme-blue: #1890ff; --sidebar-bg: #001529; --sidebar-text: rgba(255,255,255,0.65); --sidebar-hover: #ffffff; --bg-color: #f0f2f5; --card-bg: #ffffff; --header-height: 60px; --sidebar-width: 240px; }
+        body { margin: 0; background-color: var(--bg-color); font-family: -apple-system, sans-serif; color: #333; }
+        a { text-decoration: none !important; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background-color: var(--sidebar-bg); z-index: 1000; box-shadow: 2px 0 8px 0 rgba(29,35,41,.05); transition: all 0.3s; }
+        .logo { height: var(--header-height); line-height: var(--header-height); text-align: center; font-size: 18px; font-weight: bold; color: #fff; background: #002140; display: flex; align-items: center; justify-content: center; gap: 10px;}
+        .menu { padding: 10px 0; }
+        .menu-item { display: block; padding: 15px 24px; color: var(--sidebar-text); font-size: 15px; display: flex; align-items: center; transition: 0.3s;}
+        .menu-item i { margin-right: 12px; width: 16px; text-align: center; font-size: 16px;}
+        .menu-item:hover { color: var(--sidebar-hover); }
+        .menu-item.active { background-color: var(--theme-blue); color: #fff; }
+
+        .header { position: fixed; top: 0; right: 0; left: var(--sidebar-width); height: var(--header-height); background: #fff; box-shadow: 0 1px 4px rgba(0,21,41,.08); z-index: 999; display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; }
+        .user-info { display: flex; align-items: center; font-weight: 500;}
+        .user-info img { width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; }
+        .logout-btn { color: #f5222d; margin-left: 25px; transition: 0.2s;}
+        .logout-btn:hover { color: #cf1322; }
+
+        .main-content { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding: 24px; min-height: calc(100vh - var(--header-height)); }
+        .page-header { margin-bottom: 24px; }
+        .page-title { font-size: 20px; font-weight: 600; margin: 0; }
+        .breadcrumb { background: transparent; padding: 0; margin-top: 8px; font-size: 14px; color: #8c8c8c;}
+        .breadcrumb a { color: #1890ff; }
+
+        .admin-card { background: var(--card-bg); border-radius: 4px; padding: 32px; box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12); max-width: 800px; margin: 0 auto; }
+
+        .form-row { display: flex; gap: 24px; flex-wrap: wrap;}
+        .form-col { flex: 1; min-width: 300px;}
+        .form-group { margin-bottom: 24px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; color: #262626; }
+        .form-control { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; transition: all 0.3s; box-shadow: none; height: auto;}
+        .form-control:focus { border-color: #40a9ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.2); outline: none; }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+
+        .form-actions { margin-top: 32px; padding-top: 24px; border-top: 1px solid #f0f0f0; display: flex; gap: 16px; justify-content: flex-end; }
+        .btn-cancel { padding: 8px 20px; border: 1px solid #d9d9d9; background: #fff; border-radius: 4px; color: #595959; transition: 0.3s; display: inline-block;}
+        .btn-cancel:hover { color: #1890ff; border-color: #1890ff; text-decoration: none;}
+        .btn-save { padding: 8px 24px; background: var(--theme-blue); border: none; border-radius: 4px; color: #fff; font-weight: 500; box-shadow: 0 2px 0 rgba(0,0,0,0.045); transition: 0.3s; cursor: pointer;}
+        .btn-save:hover { background: #40a9ff; }
+    </style>
 </head>
 <body>
 
-<div class="Top">
-    <div class="NavMenu">
-        <div class="SubMenu">
-            <ul>
-                <li>
-                    <a href="/home_manager/">用户管理</a>
-                    <ul>
-                        <li>
-                            <a href="/manager_add_user/">增加用户</a>
-                            <a href="">编辑用户</a>
-                            <a href="">删除用户</a>
-                        </li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="/home_manager_movie/">电影管理</a>
-                    <ul>
-                        <li>
-                            <a href="/manager_add_movie/">增加电影</a>
-                            <a href="">编辑电影</a>
-                            <a href="">删除电影</a>
-                        </li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="/home_manager_echars_type/">数据可视化</a>
-                    <ul>
-                        <li>
-                            <a href="/home_manager_echars_type/">电影类型矩形图</a>
-                            <a href="/home_manager_echars_rate/">电影评分饼图</a>
-                            <a href="/home_manager_echars_rate2/">电影评分柱状图</a>
-                            <a href="/home_manager_echars_area/">上映地区漏斗图</a>
-                            <a href="/home_manager_echars_date">上映时间折线图图</a>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+<div class="sidebar">
+    <div class="logo"><i class="fa fa-cogs"></i> 影院管理中枢</div>
+    <div class="menu">
+        <a href="/home_manager/" class="menu-item"><i class="fa fa-users"></i> <span>用户管理</span></a>
+        <a href="/home_manager_movie/" class="menu-item active"><i class="fa fa-film"></i> <span>电影管理</span></a>
+        <a href="/home_manager_echars_type/" class="menu-item"><i class="fa fa-bar-chart"></i> <span>数据统计</span></a>
+        <a href="/home_manager_critic_audit/" class="menu-item"><i class="fa fa-id-card-o"></i> <span>评影人审核</span></a>
+        <a href="/home_manager_sys/" class="menu-item"><i class="fa fa-desktop"></i> <span>系统管理(公告/轮播)</span></a>
+    </div>
+</div>
+
+<div class="header">
+    <div class="user-info">
+        <img src="{% static 'images/zqz.png' %}" alt="管理员">
+        <span>管理员：{{ user_name }}</span>
+        <a href="/logout_manager/" class="logout-btn"><i class="fa fa-sign-out"></i> 安全退出</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h2 class="page-title">编辑电影信息</h2>
+        <div class="breadcrumb">
+            <a href="/home_manager_movie/">电影管理</a> / <span>编辑电影</span>
         </div>
     </div>
 
-    <div class="Logo"></div>
+    <div class="admin-card">
+        <form method="post" action="/manager_edit_movie/{{obj.id}}/">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">电影名称</label>
+                        <input type="text" class="form-control" name="movie_name" value="{{ obj.movie_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">电影 ID</label>
+                        <input type="text" class="form-control" name="movie_id" value="{{ obj.movie_id }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">电影类型</label>
+                        <input type="text" class="form-control" name="movie_type" value="{{ obj.movie_type }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">系统评分</label>
+                        <input type="text" class="form-control" name="movie_rate" value="{{ obj.movie_rate }}" required>
+                    </div>
+                </div>
 
-    <!--    个人工作台-->
-    <div class="UserInfo ShowMenu">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">上映地区</label>
+                        <input type="text" class="form-control" name="area" value="{{ obj.area }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">上映日期</label>
+                        <input type="text" class="form-control" name="date" value="{{ obj.date }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">海报链接</label>
+                        <input type="text" class="form-control" name="movie_img" value="{{ obj.movie_img }}" required>
+                    </div>
+                </div>
+            </div>
 
-        <a class="Face" href="#"><img src="{% static 'images/zqz.png' %}" alt="zhangqzh"/>{{user_name}}</a>
-        <div class="MenuSelect">
-            <a href="#">我的班务</a>
-            <a href="#">工作数据</a>
-            <a href="#">系统设置</a>
-            <div class="Line"></div>
-            <a href="/logout_manager/">退出系统</a>
-        </div>
-    </div>
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="form-label">电影简介</label>
+                <textarea class="form-control" name="brief_introduction" rows="5" required>{{ obj.brief_introduction }}</textarea>
+            </div>
 
-</div>
-<div style="margin-left:10%;">
-    <h1>编辑电影</h1>
-</div>
-
-<div style="width:1000px;margin-top:50px;margin-left:22%;text-align:center">
-<div id="contents" style="width:90%">
-        <form class="form-horizontal" action="/manager_edit_movie/{{obj.id}}/" method="post">
-            <div class="form-group">
-                <label for="movie_name" class="col-sm-2 control-label">电影名称</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="movie_name" name="movie_name" value="{{ obj.movie_name }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="movie_rate" class="col-sm-2 control-label">评分</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="movie_rate" name="movie_rate" value="{{ obj.movie_rate }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="movie_id" class="col-sm-2 control-label">电影ID</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="movie_id" name="movie_id" value="{{ obj.movie_id }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="movie_img" class="col-sm-2 control-label">海报链接</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="movie_img" name="movie_img" value="{{ obj.movie_img }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="brief_introduction" class="col-sm-2 control-label">简介</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="brief_introduction" name="brief_introduction" value="{{ obj.brief_introduction }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="area" class="col-sm-2 control-label">地区</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="area" name="area" value="{{ obj.area }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="date" class="col-sm-2 control-label">上映日期</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="date" name="date" value="{{ obj.date }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="movie_type" class="col-sm-2 control-label">电影类型</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="movie_type" name="movie_type" value="{{ obj.movie_type }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <div class="col-sm-offset-2 col-sm-10">
-                    <button type="submit" class="btn btn-default">保存</button>
-                </div>
+            <div class="form-actions">
+                <a href="/home_manager_movie/" class="btn-cancel">取消返回</a>
+                <button type="submit" class="btn-save">保存提交</button>
             </div>
         </form>
     </div>
 </div>
+
 </body>
 </html>

@@ -1,45 +1,192 @@
 {% load static %}
-
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-    <title>豆瓣电影推荐系统后台</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理员登录 - 现代化后台中枢</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --theme-blue: #1890ff;
+            --theme-hover: #40a9ff;
+            --bg-color: #f0f2f5;
+        }
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <script type="application/x-javascript">
-         addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false); function hideURLbar(){ window.scrollTo(0,1); }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            /* 引用经典的 Ant Design 背景纹理，提升高级感 */
+            background-image: url('https://gw.alipayobjects.com/zos/rmsportal/TVYTbAXSpQhwvleAo0ir.svg');
+            background-repeat: no-repeat;
+            background-position: center 110px;
+            background-size: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    </script>
-    <link rel="stylesheet" href="{% static 'css/style2.css' %}" type="text/css" media="all">
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 0 20px;
+            margin-top: -80px; /* 稍微靠上一点视觉效果更好 */
+        }
 
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            margin: 0;
+            font-size: 33px;
+            color: rgba(0, 0, 0, 0.85);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .login-header h1 i {
+            color: var(--theme-blue);
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.45);
+            margin-top: 12px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        /* 输入框内的小图标 */
+        .form-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #bfbfbf;
+            font-size: 16px;
+            z-index: 10;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 40px;
+            padding: 8px 12px 8px 40px; /* 左侧留出图标的空间 */
+            font-size: 15px;
+            color: rgba(0, 0, 0, 0.85);
+            background-color: #fff;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--theme-hover);
+            box-shadow: 0 0 0 2px rgba(24,144,255,0.2);
+        }
+
+        .form-control::placeholder {
+            color: #bfbfbf;
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 40px;
+            background: var(--theme-blue);
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.045);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: var(--theme-hover);
+        }
+
+        /* 错误提示框 */
+        .error-msg {
+            background: #fff1f0;
+            border: 1px solid #ffa39e;
+            padding: 10px 15px;
+            border-radius: 4px;
+            color: #f5222d;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.45);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--theme-blue);
+        }
+    </style>
 </head>
-
-
 <body>
 
-
-<h1>管理员登录</h1>
-<div class="container w3layouts agileits">
-    <div>
-        <h2 style="margin-left:45%">登 录</h2>
-        <form action="/login_manager/" method="post">
-            <input id="name"  type="text" name="name" placeholder="请输入用户名" required="">
-            <input id="password" type="password" name="password" placeholder="请输入密码" required="">
-            <div class="send-button w3layouts agileits">
-                <input type="submit" value="登 录">
-            </div>
-
-
-        </form>
-        <a href="/reg_manager/">
-            <div class="send-button w3layouts agileits">
-                <input type="submit" value="注册">
-            </div>
-        </a>
-        <div class="clear"></div>
+<div class="login-container">
+    <div class="login-header">
+        <h1><i class="fa fa-cogs"></i> 影院管理中枢</h1>
+        <p>影视推荐系统 - 企业级后台管理界面</p>
     </div>
 
-    <div class="clear"></div>
+    <div class="login-card">
+        <form action="/login_manager/" method="post">
+            {% if msg %}
+            <div class="error-msg">
+                <i class="fa fa-exclamation-circle"></i> {{ msg }}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <i class="fa fa-user-o"></i>
+                <input type="text" class="form-control" name="name" placeholder="请输入管理员账号" required>
+            </div>
+
+            <div class="form-group">
+                <i class="fa fa-lock"></i>
+                <input type="password" class="form-control" name="password" placeholder="请输入超级密码" required>
+            </div>
+
+            <button type="submit" class="btn-submit">安全登录</button>
+        </form>
+    </div>
+
+    <a href="/login/" class="back-link"><i class="fa fa-arrow-left"></i> 走错啦？返回普通用户登录</a>
 </div>
 
 </body>
