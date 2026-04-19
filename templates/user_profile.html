@@ -1,0 +1,136 @@
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>{{ profile_user.name }} 的主页</title>
+    <style>
+        :root { --bg: #f4f5f7; --card: #fff; --pink: #fb7299; --blue: #00a1d6; --muted: #99a2aa; --nav: 64px; }
+        body { background: var(--bg); font-family: -apple-system, Arial, sans-serif; padding-top: var(--nav); }
+        a { text-decoration: none !important; }
+        .bili-nav { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav); background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .nav-brand { font-size: 20px; font-weight: bold; color: var(--pink); }
+        .nav-links { display: flex; gap: 20px; margin-left: 30px; }
+        .nav-links a { color: #222; font-size: 14px; font-weight: 500; display: flex; align-items: center; height: var(--nav); border-bottom: 3px solid transparent; }
+        .nav-links a:hover { color: var(--pink); border-bottom-color: var(--pink); }
+
+        .main { max-width: 900px; margin: 30px auto; padding: 0 15px; }
+
+        /* 用户信息卡 */
+        .profile-card { background: var(--card); border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 25px; display: flex; align-items: center; gap: 30px; }
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--pink), #ff85a6); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; color: #fff; flex-shrink: 0; }
+        .profile-info { flex-grow: 1; }
+        .profile-name { font-size: 22px; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+        .profile-badge { font-size: 12px; background: #ffaa00; color: #fff; padding: 3px 8px; border-radius: 4px; }
+        .profile-stats { display: flex; gap: 30px; margin-bottom: 15px; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 20px; font-weight: bold; color: #222; }
+        .stat-label { font-size: 12px; color: var(--muted); }
+        .profile-actions { display: flex; gap: 12px; }
+        .btn-follow { padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-follow.unfollow { background: #f4f5f7; color: #61666d; border: 1px solid #e5e9ef; }
+        .btn-follow.unfollow:hover { background: #e3e5e7; }
+        .btn-follow.follow { background: var(--pink); color: #fff; }
+        .btn-follow.follow:hover { background: #ff85a6; }
+        .btn-friend { padding: 8px 20px; border-radius: 20px; font-size: 14px; cursor: pointer; border: 1px solid var(--blue); color: var(--blue); background: #fff; transition: 0.2s; }
+        .btn-friend:hover { background: var(--blue); color: #fff; }
+        .btn-friend.pending { color: #99a2aa; border-color: #e5e9ef; cursor: default; }
+        .btn-friend.accepted { background: #52c41a; color: #fff; border-color: #52c41a; cursor: default; }
+
+        /* 帖子列表 */
+        .section-card { background: var(--card); border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+        .section-title { font-size: 16px; font-weight: bold; margin-bottom: 20px; color: #222; border-left: 4px solid var(--pink); padding-left: 10px; }
+        .post-item { padding: 15px 0; border-bottom: 1px solid #f4f5f7; cursor: pointer; transition: 0.2s; }
+        .post-item:last-child { border-bottom: none; }
+        .post-item:hover { padding-left: 8px; }
+        .post-text { font-size: 14px; color: #333; line-height: 1.6; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .post-meta { font-size: 12px; color: var(--muted); display: flex; gap: 15px; }
+    </style>
+</head>
+<body>
+<nav class="bili-nav">
+    <div style="display:flex; align-items:center;">
+        <div class="nav-brand"><i class="fa fa-film" style="color:var(--pink);"></i> 电影大厅</div>
+        <div class="nav-links">
+            <a href="/home/全部/">大厅首推</a>
+            <a href="/forum_index/">🔥 影迷社区</a>
+        </div>
+    </div>
+    <div>
+        {% if current_user %}
+        <span style="color:#222; font-size:14px;">
+            <img src="{% static 'images/zqz.png' %}" style="width:32px; height:32px; border-radius:50%; margin-right:8px; vertical-align:middle;">
+            {{ user_name }}
+        </span>
+        {% else %}
+        <a href="/login/" style="color:var(--pink); font-weight:bold; font-size:14px;">登录 / 注册</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="main">
+    <div class="profile-card">
+        <div class="profile-avatar">{{ profile_user.name|first }}</div>
+        <div class="profile-info">
+            <div class="profile-name">
+                {{ profile_user.name }}
+                {% if profile_user.role == 2 %}<span class="profile-badge"><i class="fa fa-certificate"></i> 认证影评人</span>{% endif %}
+                {% if profile_user.role == 1 %}<span class="profile-badge" style="background:#1890ff;">审核中</span>{% endif %}
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item"><div class="stat-num">{{ following_count }}</div><div class="stat-label">关注</div></div>
+                <div class="stat-item"><div class="stat-num">{{ followers_count }}</div><div class="stat-label">粉丝</div></div>
+                <div class="stat-item"><div class="stat-num">{{ user_posts|length }}</div><div class="stat-label">动态</div></div>
+            </div>
+
+            {% if current_user and current_user.id != profile_user.id %}
+            <div class="profile-actions">
+                <!-- 关注/取消关注 -->
+                <a href="/follow_user/{{ profile_user.id }}/">
+                    {% if is_following %}
+                    <button class="btn-follow unfollow"><i class="fa fa-user-times"></i> 已关注</button>
+                    {% else %}
+                    <button class="btn-follow follow"><i class="fa fa-user-plus"></i> 关注</button>
+                    {% endif %}
+                </a>
+
+                <!-- 好友申请 -->
+                {% if friend_status == None %}
+                <form action="/send_friend_request/{{ profile_user.id }}/" method="post" style="margin:0;">
+                    <button type="submit" class="btn-friend"><i class="fa fa-handshake-o"></i> 申请好友</button>
+                </form>
+                {% elif friend_status == 0 %}
+                <button class="btn-friend pending" disabled><i class="fa fa-clock-o"></i> 申请中</button>
+                {% elif friend_status == 1 %}
+                <button class="btn-friend accepted" disabled><i class="fa fa-check"></i> 已是好友</button>
+                {% elif friend_status == 2 %}
+                <form action="/send_friend_request/{{ profile_user.id }}/" method="post" style="margin:0;">
+                    <button type="submit" class="btn-friend"><i class="fa fa-redo"></i> 重新申请</button>
+                </form>
+                {% endif %}
+            </div>
+            {% elif current_user and current_user.id == profile_user.id %}
+            <a href="/my_friend_requests/" style="font-size:13px; color:var(--blue);"><i class="fa fa-users"></i> 管理好友与关注</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><i class="fa fa-th-list"></i> 最近动态</div>
+        {% for post in user_posts %}
+        <div class="post-item" onclick="window.location.href='/forum_post_detail/{{ post.id }}/'">
+            <div class="post-text">{{ post.content }}</div>
+            <div class="post-meta">
+                <span><i class="fa fa-clock-o"></i> {{ post.created_at|date:"Y-m-d H:i" }}</span>
+                <span><i class="fa fa-thumbs-up"></i> {{ post.likes }}</span>
+                <span><i class="fa fa-comment"></i> {{ post.comment_count }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align:center; color:var(--muted); padding:40px 0;">该用户还没有发布过动态~</div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>

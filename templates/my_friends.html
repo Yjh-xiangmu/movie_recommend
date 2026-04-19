@@ -1,0 +1,155 @@
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>好友与关注 - 个人中心</title>
+    <style>
+        :root { --bg: #f4f5f7; --card: #fff; --pink: #fb7299; --blue: #00a1d6; --muted: #99a2aa; --nav: 64px; }
+        body { background: var(--bg); font-family: -apple-system, Arial, sans-serif; padding-top: var(--nav); }
+        a { text-decoration: none !important; }
+        .bili-nav { position: fixed; top:0; left:0; width:100%; height:var(--nav); background:#fff; box-shadow:0 2px 4px rgba(0,0,0,0.08); z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:0 30px; }
+        .nav-brand { font-size:20px; font-weight:bold; color:var(--pink); }
+        .nav-links a { color:#222; font-size:14px; font-weight:500; margin-left:20px; }
+        .nav-links a:hover { color:var(--pink); }
+        .space-container { max-width: 1000px; margin: 30px auto; display: flex; gap: 20px; padding: 0 15px; }
+
+        .sidebar { width: 220px; flex-shrink: 0; background: var(--card); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); overflow: hidden; }
+        .sidebar-header { padding: 25px 20px; text-align: center; border-bottom: 1px solid #f4f5f7; }
+        .sidebar-header img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--pink); margin-bottom: 8px; }
+        .sidebar-header h4 { margin: 0; font-size: 15px; font-weight: bold; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 10px; padding: 14px 22px; font-size: 14px; color: #222; transition: 0.2s; }
+        .sidebar-menu a:hover { background: #f4f5f7; color: var(--pink); }
+        .sidebar-menu a.active { background: var(--pink); color: #fff; font-weight: bold; }
+
+        .content { flex-grow: 1; }
+        .section-card { background: var(--card); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); padding: 25px; margin-bottom: 20px; }
+        .section-title { font-size: 17px; font-weight: bold; margin-bottom: 20px; color: #222; border-left: 4px solid var(--pink); padding-left: 10px; }
+        .section-title.blue { border-left-color: var(--blue); }
+        .section-title.green { border-left-color: #52c41a; }
+
+        /* 好友申请列表 */
+        .req-item { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #f4f5f7; }
+        .req-item:last-child { border-bottom: none; }
+        .req-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,var(--pink),#ff85a6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; flex-shrink: 0; }
+        .req-info { flex-grow: 1; }
+        .req-name { font-size: 15px; font-weight: bold; color: #222; margin-bottom: 4px; }
+        .req-msg { font-size: 13px; color: var(--muted); }
+        .req-time { font-size: 12px; color: var(--muted); }
+        .req-actions { display: flex; gap: 8px; }
+        .btn-accept { padding: 6px 18px; background: #52c41a; color: #fff; border: none; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-accept:hover { background: #389e0d; }
+        .btn-reject { padding: 6px 18px; background: #fff; color: #f5222d; border: 1px solid #f5222d; border-radius: 16px; cursor: pointer; font-size: 13px; }
+        .btn-reject:hover { background: #f5222d; color: #fff; }
+
+        /* 关注列表 */
+        .user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .user-card { background: #f4f5f7; border-radius: 8px; padding: 20px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .user-card:hover { background: #e3e5e7; transform: translateY(-2px); }
+        .user-card-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg,var(--pink),#ff85a6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; margin: 0 auto 10px; }
+        .user-card-name { font-size: 14px; font-weight: bold; color: #222; }
+        .user-card-role { font-size: 11px; color: #ffaa00; margin-top: 4px; }
+
+        .empty-state { text-align: center; padding: 50px 0; color: var(--muted); }
+        .empty-state i { font-size: 48px; color: #e5e9ef; display: block; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<nav class="bili-nav">
+    <div style="display:flex; align-items:center;">
+        <div class="nav-brand"><i class="fa fa-film"></i> 电影大厅</div>
+        <div class="nav-links">
+            <a href="/home/全部/">大厅首推</a>
+            <a href="/forum_index/">🔥 影迷社区</a>
+        </div>
+    </div>
+    <div style="color:#222; font-size:14px;">
+        <img src="{% static 'images/zqz.png' %}" style="width:32px; height:32px; border-radius:50%; margin-right:8px; vertical-align:middle;">
+        {{ user_name }}
+    </div>
+</nav>
+
+<div class="space-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'images/zqz.png' %}" alt="">
+            <h4>{{ user_name }}</h4>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/home_my_browse/"><i class="fa fa-history"></i> 历史浏览</a>
+            <a href="/home_my_favorites/"><i class="fa fa-star"></i> 我的收藏</a>
+            <a href="/home_my_likes/"><i class="fa fa-thumbs-up"></i> 我的点赞</a>
+            <a href="/home_my_posts/"><i class="fa fa-comment"></i> 我的发帖</a>
+            <a href="/my_friend_requests/" class="active"><i class="fa fa-users"></i> 关注与好友</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- 好友申请 -->
+        <div class="section-card">
+            <div class="section-title"><i class="fa fa-handshake-o"></i> 收到的好友申请 ({{ received_requests|length }})</div>
+            {% if received_requests %}
+            {% for req in received_requests %}
+            <div class="req-item">
+                <div class="req-avatar" onclick="window.location.href='/user_profile/{{ req.from_user_id }}/'">
+                    {{ req.from_user_name|first }}
+                </div>
+                <div class="req-info">
+                    <div class="req-name">
+                        <a href="/user_profile/{{ req.from_user_id }}/" style="color:#222;">{{ req.from_user_name }}</a>
+                        {% if req.from_user_role == 2 %}<span style="font-size:11px; background:#ffaa00; color:#fff; padding:1px 5px; border-radius:3px; margin-left:6px;">影评人</span>{% endif %}
+                    </div>
+                    <div class="req-msg">{{ req.message|default:"想和你成为好友" }}</div>
+                    <div class="req-time">{{ req.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+                <div class="req-actions">
+                    <a href="/handle_friend_request/{{ req.id }}/accept/"><button class="btn-accept"><i class="fa fa-check"></i> 接受</button></a>
+                    <a href="/handle_friend_request/{{ req.id }}/reject/"><button class="btn-reject"><i class="fa fa-times"></i> 拒绝</button></a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state"><i class="fa fa-inbox"></i>暂无好友申请</div>
+            {% endif %}
+        </div>
+
+        <!-- 我关注的人 -->
+        <div class="section-card">
+            <div class="section-title blue"><i class="fa fa-user-plus"></i> 我关注的人 ({{ following_users|length }})</div>
+            {% if following_users %}
+            <div class="user-grid">
+                {% for u in following_users %}
+                <div class="user-card" onclick="window.location.href='/user_profile/{{ u.id }}/'">
+                    <div class="user-card-avatar">{{ u.name|first }}</div>
+                    <div class="user-card-name">{{ u.name }}</div>
+                    {% if u.role == 2 %}<div class="user-card-role"><i class="fa fa-certificate"></i> 影评人</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="fa fa-user-plus"></i>还没有关注任何人，去论坛发现有趣的人吧~</div>
+            {% endif %}
+        </div>
+
+        <!-- 关注我的人 -->
+        <div class="section-card">
+            <div class="section-title green"><i class="fa fa-users"></i> 关注我的人 ({{ follower_users|length }})</div>
+            {% if follower_users %}
+            <div class="user-grid">
+                {% for u in follower_users %}
+                <div class="user-card" onclick="window.location.href='/user_profile/{{ u.id }}/'">
+                    <div class="user-card-avatar" style="background:linear-gradient(135deg,#52c41a,#73d13d);">{{ u.name|first }}</div>
+                    <div class="user-card-name">{{ u.name }}</div>
+                    {% if u.role == 2 %}<div class="user-card-role"><i class="fa fa-certificate"></i> 影评人</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="fa fa-users"></i>还没有人关注你，多在社区互动吧~</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

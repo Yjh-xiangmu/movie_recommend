@@ -5,124 +5,68 @@
     <meta name="referrer" content="no-referrer"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
     <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
-    <title>电影大厅 - 哔哩哔哩风格</title>
-
+    <title>电影大厅</title>
     <style>
-        /* ================= B站经典配色方案 ================= */
-        :root {
-            --bg-color: #f4f5f7;         /* B站经典浅灰背景 */
-            --card-bg: #ffffff;          /* 纯白卡片 */
-            --primary-color: #fb7299;    /* B站粉 */
-            --primary-hover: #ff85a6;    /* B站粉-悬停 */
-            --text-main: #222222;        /* 主标题黑 */
-            --text-muted: #99a2aa;       /* 辅助灰 */
-            --nav-height: 64px;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-            padding-top: var(--nav-height);
-        }
-
+        :root { --bg-color: #f4f5f7; --card-bg: #ffffff; --primary-color: #fb7299; --text-main: #222222; --text-muted: #99a2aa; --nav-height: 64px; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: -apple-system, "PingFang SC", Arial, sans-serif; padding-top: var(--nav-height); }
         a { text-decoration: none !important; color: inherit; transition: color 0.2s; }
         a:hover { color: var(--primary-color); }
 
-        /* ================= 清爽纯白顶部导航栏 ================= */
-        .bili-nav {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: var(--nav-height);
-            background: #ffffff;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-            z-index: 1000;
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 30px;
-        }
-
-        .nav-brand { font-size: 20px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px;}
-        .nav-brand img { height: 28px; }
-
-        .nav-links { display: flex; gap: 20px; align-items: center; margin-left: 30px; }
-        .nav-links a { color: var(--text-main); font-size: 14px; font-weight: 500; display: flex; align-items: center; height: var(--nav-height); border-bottom: 3px solid transparent; box-sizing: border-box; }
+        .bili-nav { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .nav-brand { font-size: 20px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 4px; align-items: center; margin-left: 20px; }
+        .nav-links a { color: var(--text-main); font-size: 14px; font-weight: 500; padding: 0 12px; display: flex; align-items: center; height: var(--nav-height); border-bottom: 3px solid transparent; box-sizing: border-box; white-space: nowrap; }
         .nav-links a:hover, .nav-links a.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
-
-        /* B站风格圆角搜索框 */
-        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; padding: 0 40px; }
-        .search-box {
-            position: relative; display: flex; align-items: center; width: 100%; max-width: 400px;
-            background: #f4f5f7; border-radius: 20px; border: 1px solid #e5e9ef; transition: all 0.3s;
-        }
-        .search-box:hover { background: #ffffff; border-color: #ccd0d7; }
-        .search-box input {
-            background: transparent; border: none; color: #222; padding: 10px 15px 10px 20px;
-            font-size: 14px; width: 100%; outline: none;
-        }
-        .search-box button {
-            background: transparent; border: none; color: #99a2aa; padding: 0 15px; cursor: pointer; transition: color 0.2s;
-        }
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .search-box { position: relative; display: flex; align-items: center; width: 100%; max-width: 360px; background: #f4f5f7; border-radius: 20px; border: 1px solid #e5e9ef; transition: all 0.3s; }
+        .search-box:hover { background: #fff; border-color: #ccd0d7; }
+        .search-box input { background: transparent; border: none; color: #222; padding: 9px 15px 9px 18px; font-size: 14px; width: 100%; outline: none; }
+        .search-box button { background: transparent; border: none; color: #99a2aa; padding: 0 14px; cursor: pointer; }
         .search-box button:hover { color: var(--primary-color); }
 
-        .user-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-main); font-size: 14px;}
-        .user-menu img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e9ef; transition: transform 0.3s;}
+        /* 用户菜单 */
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .nav-login-btn { color: var(--primary-color); font-weight: bold; font-size: 14px; border: 1px solid var(--primary-color); padding: 6px 16px; border-radius: 16px; }
+        .nav-login-btn:hover { background: var(--primary-color); color: #fff; }
+        .user-menu { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-main); font-size: 14px; }
+        .user-menu img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e9ef; transition: transform 0.3s; }
         .user-menu:hover img { transform: scale(1.1); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--primary-color); }
 
-        /* ================= 内容区容器 ================= */
         .main-container { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
 
-        /* ================= B站风通告栏 ================= */
-        .bili-notice {
-            background: #fff8e1; border: 1px solid #ffecb3; border-radius: 8px;
-            padding: 10px 20px; margin-bottom: 25px; display: flex; align-items: center; color: #ff9800; font-size: 14px;
-        }
+        /* 公告 */
+        .bili-notice { background: #fff8e1; border: 1px solid #ffecb3; border-radius: 8px; padding: 10px 20px; margin-bottom: 25px; display: flex; align-items: center; color: #ff9800; font-size: 14px; }
         .notice-icon { margin-right: 15px; font-size: 16px; font-weight: bold; flex-shrink: 0; }
 
-        /* ================= 轮播图圆角化 ================= */
+        /* 轮播 */
         .bili-carousel { border-radius: 12px; overflow: hidden; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .carousel-inner > .item > img { width: 100%; height: 400px !important; object-fit: cover; }
         .carousel-caption { bottom: 20px; text-align: left; left: 4%; right: 4%; background: linear-gradient(transparent, rgba(0,0,0,0.7)); padding: 20px; border-radius: 8px; }
         .carousel-caption h3 { margin: 0; font-size: 24px; font-weight: bold; text-shadow: none; }
 
-        /* ================= B站标签筛选 ================= */
+        /* 分类标签 */
         .category-box { background: var(--card-bg); padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
-        .cat-pill {
-            background: #f6f7f8; color: #61666d; padding: 6px 16px; border-radius: 16px;
-            font-size: 13px; transition: all 0.2s;
-        }
+        .cat-pill { background: #f6f7f8; color: #61666d; padding: 6px 16px; border-radius: 16px; font-size: 13px; transition: all 0.2s; }
         .cat-pill:hover { background: #e3e5e7; color: var(--text-main); }
         .cat-pill.active { background: var(--primary-color); color: #ffffff; }
 
-        /* ================= 视频/电影封面网格 ================= */
+        /* 电影网格 */
         .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; }
         .movie-card { display: block; cursor: pointer; }
-
-        .poster-wrapper {
-            position: relative; width: 100%; padding-top: 135%; overflow: hidden; border-radius: 6px;
-            background: #e3e5e7; margin-bottom: 10px;
-        }
+        .poster-wrapper { position: relative; width: 100%; padding-top: 135%; overflow: hidden; border-radius: 6px; background: #e3e5e7; margin-bottom: 10px; }
         .poster-wrapper img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
-        .movie-card:hover .poster-wrapper img { transform: scale(1.05); } /* B站标志性图片微放大 */
-
-        /* 底部黑色渐变信息条（B站播放量同款） */
-        .poster-info-mask {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 40%;
-            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
-            display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 10px;
-            color: #ffffff; font-size: 12px;
-        }
-        .poster-info-mask span { display: flex; align-items: center; gap: 4px; }
-        .rate-text { color: #f5c518; font-weight: bold; font-size: 14px;}
-
-        .movie-title { font-size: 15px; font-weight: 500; color: var(--text-main); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s;}
+        .movie-card:hover .poster-wrapper img { transform: scale(1.05); }
+        .poster-info-mask { position: absolute; bottom: 0; left: 0; width: 100%; height: 40%; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 10px; color: #fff; font-size: 12px; }
+        .rate-text { color: #f5c518; font-weight: bold; font-size: 14px; }
+        .movie-title { font-size: 15px; font-weight: 500; color: var(--text-main); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
         .movie-card:hover .movie-title { color: var(--primary-color); }
 
-        /* ================= B站方块分页器 ================= */
+        /* 分页 */
         .bili-pagination { margin-top: 40px; margin-bottom: 40px; text-align: center; }
-        .bili-pagination .pagination > li > a, .bili-pagination .pagination > li > span {
-            margin: 0 4px; border-radius: 4px; border: 1px solid #d7dde4; color: var(--text-main);
-        }
+        .bili-pagination .pagination > li > a, .bili-pagination .pagination > li > span { margin: 0 4px; border-radius: 4px; border: 1px solid #d7dde4; color: var(--text-main); }
         .bili-pagination .pagination > li > a:hover { border-color: var(--primary-color); color: var(--primary-color); }
         .bili-pagination .pagination > .active > span { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
     </style>
@@ -130,55 +74,66 @@
 <body>
 
 <nav class="bili-nav">
-    <div style="display: flex; align-items: center;">
-        <div class="nav-brand">
-            <i class="glyphicon glyphicon-film" style="color: var(--primary-color);"></i>
-            电影大厅
-        </div>
+    <div style="display: flex; align-items: center; min-width: 0;">
+        <div class="nav-brand" style="flex-shrink:0;"><i class="fa fa-film" style="color:var(--primary-color);"></i> 电影大厅</div>
         <div class="nav-links">
-            <a href="/home/全部/" class="active">大厅首推</a>
+            <a href="/home/全部/" class="{% if movie_type == '全部' %}active{% endif %}">首页</a>
+            {% if current_user %}
             <a href="/home_reco/">猜你喜欢</a>
             <a href="/home_rating_reco/0/">高分必看</a>
             <a href="/home_algorithm_reco/">智能发现</a>
-            <a href="/forum_index/">🔥 影迷社区</a>
+            {% endif %}
+            <a href="/forum_index/">🔥 社区</a>
+            <a href="/critic_recommend_list/">⭐ 影评人推荐</a>
         </div>
     </div>
 
     <div class="search-wrapper">
-        <form class="search-box" action="/home/{{ movie_type }}/" method="get" style="margin: 0;">
+        <form class="search-box" action="/home/{{ movie_type }}/" method="get" style="margin:0;">
             <input type="text" name="word" placeholder="搜电影、搜导演..." value="{{ word|default:'' }}">
-            <button type="submit"><i class="glyphicon glyphicon-search"></i></button>
+            <button type="submit"><i class="fa fa-search"></i></button>
         </form>
     </div>
 
-    <div class="dropdown">
-        <div class="user-menu" data-toggle="dropdown">
-            <img src="{% static 'images/zqz.png' %}" alt="头像"/>
-            <span>{{ user_name }}</span>
+    <div class="nav-right">
+        {% if current_user %}
+        <!-- ✅ 好友/关注快捷入口 -->
+        <a href="/my_friend_requests/" title="好友与关注" style="color:#1890ff; font-size:20px; line-height:1;">
+            <i class="fa fa-users"></i>
+        </a>
+        <div class="dropdown">
+            <div class="user-menu" data-toggle="dropdown">
+                <img src="{% static 'images/zqz.png' %}" alt="头像"/>
+                <span>{{ user_name }}</span>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-right" style="margin-top:15px; border-radius:8px; border:none; box-shadow:0 4px 12px rgba(0,0,0,0.1); min-width:160px;">
+                <li><a href="/home_my_browse/"><i class="fa fa-history" style="margin-right:8px; color:#99a2aa;"></i> 历史记录</a></li>
+                <li><a href="/home_my_favorites/"><i class="fa fa-star" style="margin-right:8px; color:#f5c518;"></i> 我的收藏</a></li>
+                <li><a href="/home_my_likes/"><i class="fa fa-thumbs-up" style="margin-right:8px; color:#fb7299;"></i> 我的点赞</a></li>
+                <li><a href="/home_my_posts/"><i class="fa fa-comment" style="margin-right:8px; color:#52c41a;"></i> 我的发帖</a></li>
+                <li><a href="/my_friend_requests/"><i class="fa fa-users" style="margin-right:8px; color:#1890ff;"></i> 关注与好友</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="/logout/" style="color:#fb7299;"><i class="fa fa-sign-out" style="margin-right:8px;"></i> 退出登录</a></li>
+            </ul>
         </div>
-        <ul class="dropdown-menu dropdown-menu-right" style="margin-top: 15px; border-radius: 8px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            <li><a href="/home_my_browse/"><i class="glyphicon glyphicon-time" style="margin-right:8px; color:#99a2aa;"></i> 历史记录</a></li>
-            <li><a href="/home_my_favorites/"><i class="glyphicon glyphicon-star" style="margin-right:8px; color:#f5c518;"></i> 我的收藏</a></li>
-            <li><a href="/home_my_likes/"><i class="glyphicon glyphicon-thumbs-up" style="margin-right:8px; color:#fb7299;"></i> 我的点赞</a></li>
-            <li role="separator" class="divider"></li>
-            <li><a href="/logout/" style="color: #fb7299;"><i class="glyphicon glyphicon-log-out" style="margin-right:8px;"></i> 退出登录</a></li>
-        </ul>
+        {% else %}
+        <a href="/login/" class="nav-login-btn">登录 / 注册</a>
+        {% endif %}
     </div>
 </nav>
 
 <input type="hidden" id="movie_type" value="{{ movie_type }}">
 
 <div class="main-container">
-
     {% if announcements %}
     <div class="bili-notice">
-        <div class="notice-icon"><i class="glyphicon glyphicon-volume-up"></i> 公告：</div>
+        <div class="notice-icon"><i class="fa fa-volume-up"></i> 公告：</div>
         <marquee behavior="scroll" direction="left" scrollamount="4" style="flex-grow: 1;">
             {% for a in announcements %}
-                <span style="margin-right: 60px;">
-                    <span style="color: #f57c00; font-weight: bold;">[{{ a.created_at|date:"m-d" }}]</span>
-                    {{ a.title }}：<span style="color: #666;">{{ a.content }}</span>
-                </span>
+            <span style="margin-right: 60px;">
+                <span style="color: #f57c00; font-weight: bold;">[{{ a.created_at|date:"m-d" }}]</span>
+                {{ a.title }}：<span style="color: #666;">{{ a.content }}</span>
+            </span>
             {% endfor %}
         </marquee>
     </div>
@@ -186,30 +141,21 @@
 
     {% if carousels %}
     <div id="index-carousel" class="carousel slide bili-carousel" data-ride="carousel">
-        <ol class="carousel-indicators" style="bottom: 10px; text-align: right; left: auto; right: 20px; width: auto; margin: 0;">
+        <ol class="carousel-indicators" style="bottom:10px; text-align:right; left:auto; right:20px; width:auto; margin:0;">
             {% for c in carousels %}
-            <li data-target="#index-carousel" data-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %} style="width: 10px; height: 10px; margin: 0 4px; border: none; background: rgba(255,255,255,0.4);"></li>
+            <li data-target="#index-carousel" data-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %} style="width:10px; height:10px; margin:0 4px; border:none; background:rgba(255,255,255,0.4);"></li>
             {% endfor %}
-            <style> .carousel-indicators .active { background: var(--primary-color) !important; transform: scale(1.2); } </style>
         </ol>
-
         <div class="carousel-inner" role="listbox">
             {% for c in carousels %}
             <div class="item {% if forloop.first %}active{% endif %}">
                 <img src="{{ c.img_url }}" alt="{{ c.title }}">
-                <div class="carousel-caption">
-                    <h3>{{ c.title }}</h3>
-                </div>
+                <div class="carousel-caption"><h3>{{ c.title }}</h3></div>
             </div>
             {% endfor %}
         </div>
-
-        <a class="left carousel-control" href="#index-carousel" role="button" data-slide="prev" style="background-image: none; width: 5%;">
-            <span class="glyphicon glyphicon-chevron-left" aria-hidden="true" style="opacity: 0.5;"></span>
-        </a>
-        <a class="right carousel-control" href="#index-carousel" role="button" data-slide="next" style="background-image: none; width: 5%;">
-            <span class="glyphicon glyphicon-chevron-right" aria-hidden="true" style="opacity: 0.5;"></span>
-        </a>
+        <a class="left carousel-control" href="#index-carousel" role="button" data-slide="prev" style="background-image:none; width:5%;"><span class="glyphicon glyphicon-chevron-left" style="opacity:0.5;"></span></a>
+        <a class="right carousel-control" href="#index-carousel" role="button" data-slide="next" style="background-image:none; width:5%;"><span class="glyphicon glyphicon-chevron-right" style="opacity:0.5;"></span></a>
     </div>
     {% endif %}
 
@@ -236,8 +182,8 @@
             <div class="poster-wrapper">
                 <img src="{{ movie.movie_img }}" alt="{{ movie.movie_name }}" loading="lazy">
                 <div class="poster-info-mask">
-                    <span><i class="glyphicon glyphicon-tag"></i> {{movie.movie_type|truncatechars:6}}</span>
-                    <span class="rate-text">{{movie.movie_rate}}</span>
+                    <span><i class="fa fa-tag"></i> {{ movie.movie_type|truncatechars:6 }}</span>
+                    <span class="rate-text">{{ movie.movie_rate }}</span>
                 </div>
             </div>
             <div class="movie-title">{{ movie.movie_name }}</div>
@@ -249,37 +195,24 @@
         <nav>
             <ul class="pagination">
                 {% if movie_li.has_previous %}
-                    {% if word %}
-                        <li><a href="?page={{ movie_li.previous_page_number }}&word={{ word }}">上一页</a></li>
-                    {% else %}
-                        <li><a href="?page={{ movie_li.previous_page_number }}">上一页</a></li>
-                    {% endif %}
+                    {% if word %}<li><a href="?page={{ movie_li.previous_page_number }}&word={{ word }}">上一页</a></li>
+                    {% else %}<li><a href="?page={{ movie_li.previous_page_number }}">上一页</a></li>{% endif %}
                 {% endif %}
-
                 <li class="active"><span>{{ movie_li.number }}</span></li>
-
                 {% if movie_li.has_next %}
-                    {% if word %}
-                        <li><a href="?page={{ movie_li.next_page_number }}&word={{ word }}">下一页</a></li>
-                    {% else %}
-                        <li><a href="?page={{ movie_li.next_page_number }}">下一页</a></li>
-                    {% endif %}
+                    {% if word %}<li><a href="?page={{ movie_li.next_page_number }}&word={{ word }}">下一页</a></li>
+                    {% else %}<li><a href="?page={{ movie_li.next_page_number }}">下一页</a></li>{% endif %}
                 {% endif %}
             </ul>
         </nav>
     </div>
-
 </div>
 
 <script>
-    $(document).ready(function() {
-        var movie_type = document.getElementById('movie_type').value;
-        $('.cat-pill').removeClass('active');
-        var currentPill = $(".cat-pill[data-value='" + movie_type + "']");
-        if(currentPill.length > 0) {
-            currentPill.addClass("active");
-        }
-    });
+$(document).ready(function() {
+    var movie_type = $('#movie_type').val();
+    $('.cat-pill[data-value="' + movie_type + '"]').addClass('active');
+});
 </script>
 </body>
 </html>

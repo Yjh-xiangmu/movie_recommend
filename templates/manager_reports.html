@@ -1,0 +1,110 @@
+{% load static %}
+
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>举报管理 - 后台中枢</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root { --theme-blue: #1890ff; --sidebar-bg: #001529; --sidebar-text: rgba(255,255,255,0.65); --bg-color: #f0f2f5; --card-bg: #ffffff; --header-height: 60px; --sidebar-width: 240px; }
+        body { margin: 0; background-color: var(--bg-color); font-family: -apple-system, sans-serif; color: #333; }
+        a { text-decoration: none !important; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background-color: var(--sidebar-bg); z-index: 1000; }
+        .logo { height: var(--header-height); text-align: center; font-size: 18px; font-weight: bold; color: #fff; background: #002140; display: flex; align-items: center; justify-content: center; gap: 10px;}
+        .menu { padding: 10px 0; }
+        .menu-item { display: block; padding: 15px 24px; color: var(--sidebar-text); font-size: 15px; display: flex; align-items: center; transition: 0.3s;}
+        .menu-item i { margin-right: 12px; width: 16px; text-align: center; }
+        .menu-item:hover { color: #fff; }
+        .menu-item.active { background-color: var(--theme-blue); color: #fff; }
+        .header { position: fixed; top: 0; right: 0; left: var(--sidebar-width); height: var(--header-height); background: #fff; box-shadow: 0 1px 4px rgba(0,21,41,.08); z-index: 999; display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; }
+        .user-info { display: flex; align-items: center; font-weight: 500;}
+        .user-info img { width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; }
+        .logout-btn { color: #f5222d; margin-left: 25px; }
+        .main-content { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding: 24px; }
+        .page-title { font-size: 20px; font-weight: 600; margin: 0 0 24px 0; }
+        .admin-card { background: var(--card-bg); border-radius: 4px; padding: 24px; box-shadow: 0 1px 2px -2px rgba(0,0,0,0.16), 0 3px 6px 0 rgba(0,0,0,0.12); }
+        .custom-table { width: 100%; border-collapse: collapse; }
+        .custom-table th { background: #fafafa; padding: 14px 16px; border-bottom: 1px solid #e8e8e8; font-weight: 600; text-align: left; color: #262626; }
+        .custom-table td { padding: 14px 16px; border-bottom: 1px solid #e8e8e8; color: #595959; vertical-align: middle; }
+        .custom-table tr:hover td { background: #e6f7ff; }
+        .btn-action { padding: 4px 12px; border-radius: 4px; font-size: 13px; border: 1px solid transparent; cursor: pointer; transition: 0.3s; margin-right: 8px; display: inline-block;}
+        .btn-ignore { background: #fff; border-color: #d9d9d9; color: #595959; }
+        .btn-ignore:hover { color: var(--theme-blue); border-color: var(--theme-blue); }
+        .btn-del-post { background: #f5222d; color: #fff; border-color: #f5222d; }
+        .btn-del-post:hover { background: #cf1322; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo"><i class="fa fa-cogs"></i> 影院管理中枢</div>
+    <div class="menu">
+        <a href="/home_manager/" class="menu-item"><i class="fa fa-users"></i> <span>用户管理</span></a>
+        <a href="/home_manager_movie/" class="menu-item"><i class="fa fa-film"></i> <span>电影管理</span></a>
+        <a href="/home_manager_echars_type/" class="menu-item"><i class="fa fa-bar-chart"></i> <span>数据统计</span></a>
+        <a href="/home_manager_critic_audit/" class="menu-item"><i class="fa fa-id-card-o"></i> <span>影评人审核</span></a>
+        <a href="/home_manager_sys/" class="menu-item"><i class="fa fa-desktop"></i> <span>系统管理(公告/轮播)</span></a>
+        <a href="/home_manager_reports/" class="menu-item active"><i class="fa fa-flag"></i> <span>举报管理</span></a>
+    </div>
+</div>
+<div class="header">
+    <div class="user-info">
+        <img src="{% static 'images/zqz.png' %}" alt="">
+        <span>管理员：{{ user_name }}</span>
+        <a href="/logout_manager/" class="logout-btn"><i class="fa fa-sign-out"></i> 退出</a>
+    </div>
+</div>
+<div class="main-content">
+    <h2 class="page-title"><i class="fa fa-flag" style="color:#f5222d; margin-right:8px;"></i>待处理的用户举报 ({{ reports|length }})</h2>
+    <div class="admin-card">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>举报ID</th>
+                    <th>举报人</th>
+                    <th>被举报帖子内容</th>
+                    <th>举报原因</th>
+                    <th>举报时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.id }}</td>
+                    <td style="font-weight:600;">{{ report.reporter_name }}</td>
+                    <td style="max-width:200px; color:#333;">
+                        {% if report.post_exists %}
+                            {{ report.post_content }}
+                        {% else %}
+                            <span style="color:#999;">帖子已删除</span>
+                        {% endif %}
+                    </td>
+                    <td><span style="background:#fff1f0; color:#f5222d; padding:2px 8px; border-radius:4px; font-size:12px;">{{ report.reason }}</span></td>
+                    <td style="font-size:13px;">{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="/manager_ignore_report/{{ report.id }}/" class="btn-action btn-ignore">
+                            <i class="fa fa-eye-slash"></i> 忽略举报
+                        </a>
+                        {% if report.post_exists %}
+                        <a href="/manager_delete_reported_post/{{ report.id }}/" class="btn-action btn-del-post"
+                           onclick="return confirm('确定删除该帖子？此操作不可恢复！');">
+                            <i class="fa fa-trash"></i> 删除帖子
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:60px; color:#999;">
+                        <i class="fa fa-check-circle" style="font-size:40px; color:#52c41a; display:block; margin-bottom:10px;"></i>
+                        暂无待处理举报，社区环境良好！
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

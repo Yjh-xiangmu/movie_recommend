@@ -5,224 +5,212 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer" />
     <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <!-- ✅ 需求7：修复图标不显示，使用可靠的 CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="{% static 'js/jquery-3.4.0.min.js' %}"></script>
     <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <title>{{ obj.movie_name }} - 电影详情</title>
-
     <style>
-        /* ================= B站经典配色方案 ================= */
         :root {
-            --bg-color: #f4f5f7;
-            --card-bg: #ffffff;
-            --primary-color: #fb7299;
-            --primary-hover: #ff85a6;
-            --text-main: #222222;
-            --text-muted: #99a2aa;
-            --nav-height: 64px;
+            --bg-color: #f4f5f7; --card-bg: #ffffff; --primary-color: #fb7299;
+            --primary-hover: #ff85a6; --text-main: #222222; --text-muted: #99a2aa; --nav-height: 64px;
         }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-            padding-top: var(--nav-height);
-        }
-
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: -apple-system, "PingFang SC", Arial, sans-serif; padding-top: var(--nav-height); }
         a { text-decoration: none !important; transition: color 0.2s; }
-
-        /* ================= 复用首页的清爽纯白导航栏 ================= */
-        .bili-nav {
-            position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height);
-            background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000;
-            display: flex; align-items: center; justify-content: space-between; padding: 0 30px;
-        }
+        .bili-nav { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
         .nav-brand { font-size: 20px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px;}
         .nav-links { display: flex; gap: 20px; align-items: center; margin-left: 30px; }
         .nav-links a { color: var(--text-main); font-size: 14px; font-weight: 500; display: flex; align-items: center; height: var(--nav-height); border-bottom: 3px solid transparent; box-sizing: border-box; }
         .nav-links a:hover { color: var(--primary-color); border-bottom-color: var(--primary-color); }
         .user-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-main); font-size: 14px;}
         .user-menu img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e9ef; transition: transform 0.3s;}
-        .user-menu:hover img { transform: scale(1.1); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--primary-color); }
-
-        /* ================= 详情页内容区容器 ================= */
+        .user-menu:hover img { transform: scale(1.1); }
         .main-container { max-width: 1100px; margin: 30px auto; padding: 0 15px; }
-
-        /* ================= 电影信息卡片 (B站番剧页面风格) ================= */
-        .movie-header-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 30px;
-            display: flex;
-            gap: 40px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-            margin-bottom: 30px;
-        }
-
+        .movie-header-card { background: var(--card-bg); border-radius: 12px; padding: 30px; display: flex; gap: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); margin-bottom: 30px; }
         .poster-col { width: 260px; flex-shrink: 0; }
-        .poster-col img { width: 100%; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); transition: transform 0.3s; }
-        .poster-col img:hover { transform: translateY(-5px); }
-
+        .poster-col img { width: 100%; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
         .info-col { flex-grow: 1; display: flex; flex-direction: column; }
-        .movie-title { font-size: 28px; font-weight: bold; color: var(--text-main); margin: 0 0 15px 0; }
-
+        .movie-title { font-size: 28px; font-weight: bold; margin: 0 0 15px 0; }
         .score-box { display: flex; align-items: baseline; gap: 8px; margin-bottom: 20px; }
-        .score-number { color: #ffaa00; font-size: 28px; font-weight: bold; line-height: 1; }
+        .score-number { color: #ffaa00; font-size: 28px; font-weight: bold; }
         .score-label { color: var(--text-muted); font-size: 13px; }
-
         .meta-info { display: flex; flex-wrap: wrap; gap: 15px 30px; margin-bottom: 25px; }
         .meta-item { display: flex; flex-direction: column; gap: 4px; }
         .meta-label { color: var(--text-muted); font-size: 13px; }
         .meta-value { color: var(--text-main); font-size: 15px; font-weight: 500; }
-
-        .movie-desc { color: #61666d; font-size: 14px; line-height: 1.6; background: #f6f7f8; padding: 15px; border-radius: 8px; margin-bottom: auto; }
-
-        /* ================= B站经典操作按钮组 ================= */
-        .action-bar { display: flex; gap: 15px; margin-top: 25px; }
-        .btn-bili {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            height: 44px; padding: 0 30px; border-radius: 22px; font-size: 15px; font-weight: bold;
-            transition: all 0.3s; border: none; cursor: pointer; text-decoration: none !important;
-        }
+        .movie-desc { color: #61666d; font-size: 14px; line-height: 1.6; background: #f6f7f8; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .action-bar { display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn-bili { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 24px; border-radius: 22px; font-size: 15px; font-weight: bold; transition: all 0.3s; border: none; cursor: pointer; text-decoration: none !important; }
         .btn-like { background: #f4f5f7; color: #505050; border: 1px solid #e5e9ef; }
         .btn-like:hover { background: #e3e5e7; color: var(--primary-color); }
-        .btn-like.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(251,114,153,0.3); }
-
+        .btn-like.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
         .btn-fav { background: #f4f5f7; color: #505050; border: 1px solid #e5e9ef; }
         .btn-fav:hover { background: #e3e5e7; color: #ffaa00; }
-        .btn-fav.active { background: #ffaa00; color: #fff; border-color: #ffaa00; box-shadow: 0 4px 12px rgba(255,170,0,0.3); }
+        .btn-fav.active { background: #ffaa00; color: #fff; border-color: #ffaa00; }
+        /* ✅ 需求3：影评人推荐按钮 */
+        .btn-critic-rec { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; }
+        .btn-critic-rec:hover { opacity: 0.9; color: #fff; }
+        .btn-login-tip { background: #f4f5f7; color: #99a2aa; border: 1px dashed #d7dde4; font-size: 13px; height: 38px; }
 
-        /* ================= 评分与评论区 ================= */
+        /* ✅ 需求3：影评人推荐区 */
+        .critic-rec-section { background: linear-gradient(135deg, #667eea08, #764ba208); border: 1px solid #e8e4f5; border-radius: 12px; padding: 20px; margin-top: 15px; }
+        .critic-rec-title { font-size: 15px; font-weight: bold; color: #764ba2; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .critic-rec-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ecfa; }
+        .critic-rec-item:last-child { border-bottom: none; }
+        .critic-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .critic-rec-content { flex-grow: 1; }
+        .critic-rec-name { font-size: 13px; font-weight: bold; color: #764ba2; margin-bottom: 4px; }
+        .critic-rec-reason { font-size: 14px; color: #333; line-height: 1.5; }
+        .critic-rec-time { font-size: 11px; color: #99a2aa; margin-top: 4px; }
+
         .interaction-section { display: flex; gap: 30px; }
-
-        /* 左侧评论区 */
         .comment-area { flex-grow: 1; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
-        .section-title { font-size: 20px; font-weight: bold; margin-bottom: 25px; color: var(--text-main); }
-
-        .comment-input-box { display: flex; gap: 15px; margin-bottom: 40px; }
+        .section-title { font-size: 20px; font-weight: bold; margin-bottom: 25px; }
+        .comment-input-box { display: flex; gap: 15px; margin-bottom: 30px; }
         .comment-avatar { width: 48px; height: 48px; border-radius: 50%; background: #e5e9ef; color: #99a2aa; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; flex-shrink: 0;}
         .comment-form { flex-grow: 1; display: flex; gap: 15px; }
         .comment-form textarea { flex-grow: 1; background: #f4f5f7; border: 1px solid #e5e9ef; border-radius: 8px; padding: 12px 15px; font-size: 14px; outline: none; transition: all 0.3s; resize: none; height: 60px; }
         .comment-form textarea:focus { background: #fff; border-color: var(--primary-color); }
-        .btn-submit-comment { background: #00a1d6; color: #fff; border: none; border-radius: 8px; width: 80px; font-weight: bold; transition: background 0.2s; } /* B站蓝 */
-        .btn-submit-comment:hover { background: #00b5e5; color: #fff; }
-
-        /* 评论列表 */
+        .btn-submit-comment { background: #00a1d6; color: #fff; border: none; border-radius: 8px; width: 80px; font-weight: bold; transition: 0.2s; }
+        .btn-submit-comment:hover { background: #00b5e5; }
         .comment-item { display: flex; gap: 15px; padding: 20px 0; border-bottom: 1px solid #e5e9ef; }
         .comment-item:last-child { border-bottom: none; }
         .comment-user-avatar { width: 48px; height: 48px; border-radius: 50%; background: #f4f5f7; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-weight: bold; font-size: 18px; flex-shrink: 0;}
         .comment-content-box { flex-grow: 1; }
         .comment-user-name { font-size: 13px; font-weight: bold; color: #fb7299; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;}
-        .critic-badge { background: #ffaa00; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: normal; }
-        .comment-text { font-size: 15px; color: var(--text-main); line-height: 1.6; margin-bottom: 10px; }
-        .comment-time { font-size: 12px; color: var(--text-muted); }
-
-        /* 右侧评分栏 */
-        .rating-area { width: 320px; flex-shrink: 0; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); height: fit-content; }
-        .rating-form-group { margin-bottom: 15px; }
+        .critic-badge { background: #ffaa00; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+        .comment-text { font-size: 15px; color: var(--text-main); line-height: 1.6; margin-bottom: 8px; }
+        .comment-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 12px; }
+        /* ✅ 需求8：删除评论按钮 */
+        .btn-del-comment { font-size: 12px; color: #f5222d; background: none; border: none; cursor: pointer; padding: 0; transition: 0.2s; }
+        .btn-del-comment:hover { text-decoration: underline; }
+        .rating-area { width: 300px; flex-shrink: 0; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); height: fit-content; }
         .rating-input { width: 100%; background: #f4f5f7; border: 1px solid #e5e9ef; padding: 10px 15px; border-radius: 6px; text-align: center; font-size: 18px; font-weight: bold; color: var(--primary-color); outline: none; }
         .rating-input:focus { border-color: var(--primary-color); background: #fff; }
-        .btn-rate { width: 100%; background: var(--primary-color); color: #fff; border: none; border-radius: 20px; padding: 10px; font-size: 15px; font-weight: bold; margin-top: 10px; transition: 0.2s; }
+        .btn-rate { width: 100%; background: var(--primary-color); color: #fff; border: none; border-radius: 20px; padding: 10px; font-size: 15px; font-weight: bold; margin-top: 10px; cursor: pointer; }
         .btn-rate:hover { background: var(--primary-hover); }
+        .login-notice { background: #fff8e1; border: 1px solid #ffe58f; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #d48806; text-align: center; margin-bottom: 20px; }
+        .login-notice a { color: #fa8c16; font-weight: bold; }
 
+        /* 影评人推荐弹窗 */
+        .modal-backdrop-custom { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-backdrop-custom.show { display: flex; }
+        .modal-box { background: #fff; border-radius: 12px; padding: 30px; width: 480px; max-width: 95vw; }
+        .modal-box h4 { margin: 0 0 20px 0; font-size: 18px; }
+        .modal-box textarea { width: 100%; border: 1px solid #e5e9ef; border-radius: 8px; padding: 12px; font-size: 14px; resize: none; outline: none; background: #f6f7f8; }
+        .modal-box textarea:focus { border-color: #764ba2; background: #fff; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; }
+        .btn-modal-cancel { padding: 8px 20px; border: 1px solid #d9d9d9; background: #fff; border-radius: 6px; cursor: pointer; }
+        .btn-modal-submit { padding: 8px 20px; background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <nav class="bili-nav">
     <div style="display: flex; align-items: center;">
-        <div class="nav-brand">
-            <i class="glyphicon glyphicon-film" style="color: var(--primary-color);"></i>
-            电影大厅
-        </div>
+        <div class="nav-brand"><i class="fa fa-film" style="color: var(--primary-color);"></i> 电影大厅</div>
         <div class="nav-links">
             <a href="/home/全部/">大厅首推</a>
+            {% if current_user %}
             <a href="/home_reco/">猜你喜欢</a>
             <a href="/home_rating_reco/0/">高分必看</a>
             <a href="/home_algorithm_reco/">智能发现</a>
+            {% endif %}
             <a href="/forum_index/">🔥 影迷社区</a>
+            <a href="/critic_recommend_list/">⭐ 影评人推荐</a>
         </div>
     </div>
-    <div class="dropdown">
-        <div class="user-menu" data-toggle="dropdown">
-            <img src="{% static 'images/zqz.png' %}" alt="头像"/>
-            <span>{{ user_name }}</span>
+    <div>
+        {% if current_user %}
+        <div class="dropdown">
+            <div class="user-menu" data-toggle="dropdown">
+                <img src="{% static 'images/zqz.png' %}" alt="头像"/>
+                <span>{{ user_name }}</span>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-right" style="margin-top:15px; border-radius:8px; border:none; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                <li><a href="/home_my_browse/"><i class="fa fa-history" style="margin-right:8px; color:#99a2aa;"></i> 历史记录</a></li>
+                <li><a href="/home_my_favorites/"><i class="fa fa-star" style="margin-right:8px; color:#f5c518;"></i> 我的收藏</a></li>
+                <li><a href="/home_my_likes/"><i class="fa fa-thumbs-up" style="margin-right:8px; color:#fb7299;"></i> 我的点赞</a></li>
+                <li><a href="/my_friend_requests/"><i class="fa fa-users" style="margin-right:8px; color:#1890ff;"></i> 关注与好友</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="/logout/" style="color:#fb7299;"><i class="fa fa-sign-out" style="margin-right:8px;"></i> 退出</a></li>
+            </ul>
         </div>
-        <ul class="dropdown-menu dropdown-menu-right" style="margin-top: 15px; border-radius: 8px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            <li><a href="/home_my_browse/"><i class="glyphicon glyphicon-time" style="margin-right:8px; color:#99a2aa;"></i> 历史记录</a></li>
-            <li><a href="/home_my_favorites/"><i class="glyphicon glyphicon-star" style="margin-right:8px; color:#f5c518;"></i> 我的收藏</a></li>
-            <li><a href="/home_my_likes/"><i class="glyphicon glyphicon-thumbs-up" style="margin-right:8px; color:#fb7299;"></i> 我的点赞</a></li>
-            <li role="separator" class="divider"></li>
-            <li><a href="/logout/" style="color: #fb7299;"><i class="glyphicon glyphicon-log-out" style="margin-right:8px;"></i> 退出登录</a></li>
-        </ul>
+        {% else %}
+        <a href="/login/" style="color:#fb7299; font-weight:bold; font-size:14px;">登录 / 注册</a>
+        {% endif %}
     </div>
 </nav>
 
 <div class="main-container">
-
     <div class="movie-header-card">
         <div class="poster-col">
             <img src="{{ obj.movie_img }}" alt="{{ obj.movie_name }}">
         </div>
-
         <div class="info-col">
             <h1 class="movie-title">{{ obj.movie_name }}</h1>
-
             <div class="score-box">
                 <span class="score-number">{{ obj.movie_rate }}</span>
                 <span class="score-label">系统综合评分</span>
             </div>
-
             <div class="meta-info">
-                <div class="meta-item">
-                    <span class="meta-label">电影类型</span>
-                    <span class="meta-value">{{ obj.movie_type }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">上映地区</span>
-                    <span class="meta-value">{{ obj.area }}</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">上映时间</span>
-                    <span class="meta-value">{{ obj.date }}</span>
-                </div>
+                <div class="meta-item"><span class="meta-label">电影类型</span><span class="meta-value">{{ obj.movie_type }}</span></div>
+                <div class="meta-item"><span class="meta-label">上映地区</span><span class="meta-value">{{ obj.area }}</span></div>
+                <div class="meta-item"><span class="meta-label">上映时间</span><span class="meta-value">{{ obj.date }}</span></div>
             </div>
-
-            <div class="movie-desc">
-                <strong>简介：</strong>{{ obj.brief_introduction }}
-            </div>
+            <div class="movie-desc"><strong>简介：</strong>{{ obj.brief_introduction }}</div>
 
             <div class="action-bar">
-                {% if not has_liked %}
-                    <a href="/movie_like/{{ obj.id }}/" class="btn-bili btn-like">
-                        <i class="fa fa-thumbs-up"></i> 点赞 ({{ obj.likes }})
-                    </a>
+                {% if current_user %}
+                    {% if not has_liked %}
+                        <a href="/movie_like/{{ obj.id }}/" class="btn-bili btn-like"><i class="fa fa-thumbs-up"></i> 点赞 ({{ obj.likes }})</a>
+                    {% else %}
+                        <a href="/movie_unlike/{{ obj.id }}/" class="btn-bili btn-like active"><i class="fa fa-thumbs-up"></i> 已点赞 ({{ obj.likes }})</a>
+                    {% endif %}
+                    {% if not has_favorited %}
+                        <a href="/movie_favorite/{{ obj.id }}/" class="btn-bili btn-fav"><i class="fa fa-star"></i> 收藏 ({{ obj.favorites }})</a>
+                    {% else %}
+                        <a href="/movie_unfavorite/{{ obj.id }}/" class="btn-bili btn-fav active"><i class="fa fa-star"></i> 已收藏 ({{ obj.favorites }})</a>
+                    {% endif %}
+                    <!-- ✅ 需求3：仅认证影评人显示推荐按钮 -->
+                    {% if current_user.role == 2 %}
+                        <button class="btn-bili btn-critic-rec" onclick="document.getElementById('recModal').classList.add('show')">
+                            <i class="fa fa-certificate"></i> 影评人推荐此片
+                        </button>
+                    {% endif %}
                 {% else %}
-                    <a href="/movie_unlike/{{ obj.id }}/" class="btn-bili btn-like active">
-                        <i class="fa fa-thumbs-up"></i> 已点赞 ({{ obj.likes }})
-                    </a>
-                {% endif %}
-
-                {% if not has_favorited %}
-                    <a href="/movie_favorite/{{ obj.id }}/" class="btn-bili btn-fav">
-                        <i class="fa fa-star"></i> 收藏 ({{ obj.favorites }})
-                    </a>
-                {% else %}
-                    <a href="/movie_unfavorite/{{ obj.id }}/" class="btn-bili btn-fav active">
-                        <i class="fa fa-star"></i> 已收藏 ({{ obj.favorites }})
-                    </a>
+                    <a href="/login/" class="btn-bili btn-login-tip"><i class="fa fa-lock"></i> 登录后可点赞收藏</a>
                 {% endif %}
             </div>
+
+            <!-- ✅ 需求3：影评人推荐列表 -->
+            {% if critic_recommends %}
+            <div class="critic-rec-section">
+                <div class="critic-rec-title"><i class="fa fa-certificate"></i> 影评人推荐理由 ({{ critic_recommends|length }})</div>
+                {% for cr in critic_recommends %}
+                <div class="critic-rec-item">
+                    <div class="critic-avatar">{{ cr.critic_name|first }}</div>
+                    <div class="critic-rec-content">
+                        <div class="critic-rec-name">{{ cr.critic_name }} <span style="font-size:11px; background:#ffaa00; color:#fff; padding:1px 5px; border-radius:3px;">认证影评人</span></div>
+                        <div class="critic-rec-reason">{{ cr.reason }}</div>
+                        <div class="critic-rec-time">{{ cr.created_at|date:"Y-m-d H:i" }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
         </div>
     </div>
 
     <div class="interaction-section">
-
         <div class="comment-area">
-            <div class="section-title">
-                <span style="font-size: 22px;">{{ comments|length }}</span> 评论
-            </div>
+            <div class="section-title"><span style="font-size:22px;">{{ comments|length }}</span> 评论</div>
 
+            {% if not current_user %}
+            <div class="login-notice">
+                <i class="fa fa-info-circle"></i> <a href="/login/">登录</a> 后才能发表评论哦~
+            </div>
+            {% else %}
             <div class="comment-input-box">
                 <div class="comment-avatar">{{ user_name|first }}</div>
                 <form class="comment-form" action="/home_movie_detail/{{ obj.id }}/" method="post">
@@ -230,51 +218,72 @@
                     <button type="submit" class="btn-submit-comment">发表<br>评论</button>
                 </form>
             </div>
+            {% endif %}
 
             <div class="comment-list">
-                {% if comments %}
-                    {% for comment in comments %}
-                        <div class="comment-item" style="{% if comment.user_role == 2 %}background: #fffdf5; padding: 20px 15px; border-radius: 8px; border: 1px solid #ffecb3;{% endif %}">
-                            <div class="comment-user-avatar">{{ comment.user_name|first }}</div>
-                            <div class="comment-content-box">
-                                <div class="comment-user-name">
-                                    {{ comment.user_name }}
-                                    {% if comment.user_role == 2 %}
-                                        <span class="critic-badge"><i class="fa fa-certificate"></i> 认证评影人</span>
-                                    {% endif %}
-                                </div>
-                                <div class="comment-text">{{ comment.content }}</div>
-                                <div class="comment-time">{{ comment.created_at|date:"Y-m-d H:i" }}</div>
-                            </div>
+                {% for comment in comments %}
+                <div class="comment-item" style="{% if comment.user_role == 2 %}background:#fffdf5; padding:15px; border-radius:8px; border:1px solid #ffecb3; margin-bottom:10px;{% endif %}">
+                    <div class="comment-user-avatar">{{ comment.user_name|first }}</div>
+                    <div class="comment-content-box">
+                        <div class="comment-user-name">
+                            {{ comment.user_name }}
+                            {% if comment.user_role == 2 %}<span class="critic-badge"><i class="fa fa-certificate"></i> 认证影评人</span>{% endif %}
                         </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="text-align: center; color: #99a2aa; padding: 40px 0;">
-                        <img src="https://s1.hdslb.com/bfs/static/jinkela/space/asserts/nodata02.png" alt="无数据" style="width: 150px; opacity: 0.6; margin-bottom: 10px;">
-                        <p>还没有人发评，快来抢沙发~</p>
+                        <div class="comment-text">{{ comment.content }}</div>
+                        <div class="comment-meta">
+                            <span>{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+                            <!-- ✅ 需求8：只有自己的评论才显示删除按钮 -->
+                            {% if comment.is_mine %}
+                            <a href="/delete_movie_comment/{{ comment.id }}/"
+                               class="btn-del-comment"
+                               onclick="return confirm('确定删除这条评论吗？');">
+                                <i class="fa fa-trash-o"></i> 删除
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
-                {% endif %}
+                </div>
+                {% empty %}
+                <div style="text-align:center; color:#99a2aa; padding:40px 0;">
+                    <p>还没有人发评，快来抢沙发~</p>
+                </div>
+                {% endfor %}
             </div>
         </div>
 
+        {% if current_user %}
         <div class="rating-area">
-            <div class="section-title" style="font-size: 16px; margin-bottom: 15px;">给这部电影打分</div>
+            <div class="section-title" style="font-size:16px; margin-bottom:15px;">给这部电影打分</div>
             <form action="/home_movie_detail/{{ obj.id }}/" method="post">
-                <div class="rating-form-group">
-                    <input type="text" class="rating-input" id="rating" name="rating"
-                           value="{{ rating_obj.rating|default:'' }}" placeholder="输入分数 (如: 8.5)">
-                </div>
+                <input type="text" class="rating-input" name="rating"
+                       value="{{ rating_obj.rating|default:'' }}" placeholder="输入分数 (如: 8.5)">
                 <button type="submit" class="btn-rate">
-                    {% if rating_obj %}更新我的评分{% else %}提交评分{% endif %}
+                    {% if rating_obj and rating_obj.rating != '0' %}更新我的评分{% else %}提交评分{% endif %}
                 </button>
             </form>
-            <div style="color: #99a2aa; font-size: 12px; margin-top: 15px; text-align: center;">
-                打分不仅能表达您的喜好，还能帮助我们的算法为您推荐更精准的电影。
+            <div style="color:#99a2aa; font-size:12px; margin-top:15px; text-align:center;">
+                打分不仅能表达喜好，还能帮助算法为你推荐更精准的电影。
             </div>
         </div>
-
+        {% endif %}
     </div>
 </div>
+
+<!-- ✅ 需求3：影评人推荐弹窗 -->
+{% if current_user and current_user.role == 2 %}
+<div class="modal-backdrop-custom" id="recModal">
+    <div class="modal-box">
+        <h4><i class="fa fa-certificate" style="color:#764ba2;"></i> 作为影评人，推荐《{{ obj.movie_name }}》</h4>
+        <form action="/critic_recommend_movie/{{ obj.id }}/" method="post">
+            <textarea name="reason" rows="4" placeholder="写下你推荐这部电影的理由，让更多人看到它..." required></textarea>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="document.getElementById('recModal').classList.remove('show')">取消</button>
+                <button type="submit" class="btn-modal-submit"><i class="fa fa-send"></i> 发布推荐</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
 
 </body>
 </html>

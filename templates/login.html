@@ -12,127 +12,71 @@
             --text-main: #222222;
             --text-muted: #99a2aa;
         }
-
         body {
             background-color: var(--bg-color);
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0;
         }
-
         .login-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 400px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            padding: 40px 30px;
-            text-align: center;
+            background: #ffffff; width: 100%; max-width: 400px;
+            border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+            padding: 40px 36px; text-align: center;
         }
-
-        .login-logo {
-            font-size: 28px;
-            font-weight: bold;
-            color: var(--primary-color);
-            margin-bottom: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-
+        .login-logo { font-size: 28px; font-weight: bold; color: var(--primary-color); margin-bottom: 8px; }
+        .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 30px; }
+        .form-group { margin-bottom: 18px; text-align: left; }
         .form-control {
-            width: 100%;
-            background: #f4f5f7;
-            border: 1px solid #e5e9ef;
-            padding: 12px 15px;
-            border-radius: 8px;
-            font-size: 14px;
-            color: var(--text-main);
-            outline: none;
-            transition: all 0.3s;
-            box-sizing: border-box;
+            width: 100%; background: #f4f5f7; border: 1px solid #e5e9ef;
+            padding: 12px 15px; border-radius: 8px; font-size: 14px;
+            color: var(--text-main); outline: none; transition: all 0.3s; box-sizing: border-box;
         }
-
-        .form-control:focus {
-            background: #ffffff;
-            border-color: var(--primary-color);
-        }
-
+        .form-control:focus { background: #ffffff; border-color: var(--primary-color); }
         .btn-submit {
-            width: 100%;
-            background: var(--primary-color);
-            color: #ffffff;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-            margin-top: 10px;
-            margin-bottom: 20px;
+            width: 100%; background: var(--primary-color); color: #ffffff; border: none;
+            padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: background 0.3s; margin-top: 8px; margin-bottom: 16px;
         }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
+        .btn-submit:hover { background: var(--primary-hover); }
+        /* ✅ 游客浏览按钮 */
+        .btn-guest {
+            width: 100%; background: #f4f5f7; color: #61666d; border: 1px solid #e5e9ef;
+            padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer;
+            transition: all 0.2s; margin-bottom: 20px; text-decoration: none; display: block;
         }
-
-        .link-group {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-        }
-
-        .link-group a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .link-group a:hover {
-            color: var(--primary-color);
-        }
-
-        .critic-link {
-            color: #ffaa00 !important;
-            font-weight: bold;
-        }
+        .btn-guest:hover { background: #e3e5e7; color: var(--text-main); }
+        .link-group { display: flex; justify-content: space-between; font-size: 13px; }
+        .link-group a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+        .link-group a:hover { color: var(--primary-color); }
+        .critic-link { color: #ffaa00 !important; font-weight: bold; }
         .critic-link:hover { color: #ffb833 !important; }
+        .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text-muted); font-size: 12px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e9ef; }
     </style>
 </head>
 <body>
-
 <div class="login-card">
-    <div class="login-logo">
-        🎬 欢迎回到社区
-    </div>
-
+    <div class="login-logo">🎬 欢迎回到社区</div>
+    <div class="login-sub">登录解锁收藏、评分、发帖等全部功能</div>
     <form action="/login/" method="post">
-
         <div class="form-group">
             <input type="text" class="form-control" name="name" placeholder="请输入用户名" required>
         </div>
         <div class="form-group">
             <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
         </div>
-
         <button type="submit" class="btn-submit">登 录</button>
     </form>
 
+    <div class="divider">或者</div>
+
+    <!-- ✅ 需求1：游客直接浏览按钮 -->
+    <a href="/home/全部/" class="btn-guest">👀 游客身份浏览（无需登录）</a>
+
     <div class="link-group">
         <a href="/reg/">👉 注册普通账号</a>
-        <a href="/reg_critic/" class="critic-link">⭐ 申请成为评影人</a>
+        <a href="/reg_critic/" class="critic-link">⭐ 申请成为影评人</a>
     </div>
 </div>
-
 </body>
 </html>

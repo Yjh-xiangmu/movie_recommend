@@ -5,135 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>注册 - 影视社区</title>
     <style>
-        :root {
-            --bg-color: #f4f5f7;
-            --primary-color: #fb7299;
-            --primary-hover: #ff85a6;
-            --text-main: #222222;
-            --text-muted: #99a2aa;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .reg-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 450px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            padding: 40px 40px;
-            text-align: center;
-        }
-
-        .reg-logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--primary-color);
-            margin-bottom: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
+        :root { --bg-color: #f4f5f7; --primary-color: #fb7299; --primary-hover: #ff85a6; --text-main: #222222; --text-muted: #99a2aa; }
+        body { background-color: var(--bg-color); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", Arial, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .reg-card { background: #ffffff; width: 100%; max-width: 450px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); padding: 40px 36px; text-align: center; }
+        .reg-logo { font-size: 24px; font-weight: bold; color: var(--primary-color); margin-bottom: 28px; }
+        .form-group { margin-bottom: 18px; text-align: left; position: relative; }
+        .form-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: bold; }
         .form-control, select {
-            width: 100%;
-            background: #f4f5f7;
-            border: 1px solid #e5e9ef;
-            padding: 12px 15px;
-            border-radius: 8px;
-            font-size: 14px;
-            color: var(--text-main);
-            outline: none;
-            transition: all 0.3s;
-            box-sizing: border-box;
-            appearance: none; /* 移除原生下拉箭头以便统一风格 */
+            width: 100%; background: #f4f5f7; border: 1px solid #e5e9ef; padding: 12px 15px;
+            border-radius: 8px; font-size: 14px; color: var(--text-main); outline: none;
+            transition: all 0.3s; box-sizing: border-box; appearance: none;
         }
-
-        select {
-            cursor: pointer;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="%2399a2aa" viewBox="0 0 16 16"><path d="M8 11L3 6h10z"/></svg>');
-            background-repeat: no-repeat;
-            background-position: right 15px center;
-        }
-
-        .form-control:focus, select:focus {
-            background: #ffffff;
-            border-color: var(--primary-color);
-        }
-
-        .btn-submit {
-            width: 100%;
-            background: var(--primary-color);
-            color: #ffffff;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-            margin-top: 15px;
-            margin-bottom: 20px;
-        }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
-        }
-
-        .login-link {
-            font-size: 14px;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .login-link:hover {
-            color: var(--primary-color);
-        }
+        select { cursor: pointer; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="%2399a2aa" viewBox="0 0 16 16"><path d="M8 11L3 6h10z"/></svg>'); background-repeat: no-repeat; background-position: right 15px center; background-color: #f4f5f7; }
+        .form-control:focus, select:focus { background: #ffffff; border-color: var(--primary-color); }
+        /* ✅ 需求5：用户名校验状态样式 */
+        .form-control.is-valid { border-color: #52c41a; background: #fff; }
+        .form-control.is-invalid { border-color: #f5222d; background: #fff; }
+        .username-tip { font-size: 12px; margin-top: 5px; display: none; }
+        .username-tip.ok { color: #52c41a; display: block; }
+        .username-tip.err { color: #f5222d; display: block; }
+        .btn-submit { width: 100%; background: var(--primary-color); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; margin-top: 12px; margin-bottom: 18px; }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+        .login-link { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+        .login-link:hover { color: var(--primary-color); }
     </style>
 </head>
 <body>
-
 <div class="reg-card">
-    <div class="reg-logo">
-        ✨ 注册新账号
-    </div>
-
-    <form action="/reg/" method="post">
+    <div class="reg-logo">✨ 注册新账号</div>
+    <form action="/reg/" method="post" id="regForm">
         <div class="form-group">
             <label class="form-label">用户名</label>
-            <input type="text" class="form-control" name="name" placeholder="起一个好听的昵称" required>
+            <!-- ✅ 需求5：oninput 触发 AJAX 校验，中文/英文均实时判断 -->
+            <input type="text" class="form-control" name="name" id="nameInput"
+                   placeholder="起一个好听的昵称" required autocomplete="off">
+            <div class="username-tip" id="usernameTip"></div>
         </div>
-
         <div class="form-group">
             <label class="form-label">密码</label>
             <input type="password" class="form-control" name="password" placeholder="设置你的登录密码" required>
         </div>
-
         <div class="form-group">
             <label class="form-label">年龄</label>
-            <input type="number" class="form-control" name="age" placeholder="你的年龄" required>
+            <input type="number" class="form-control" name="age" placeholder="你的年龄" min="1" max="120" required>
         </div>
-
         <div class="form-group">
             <label class="form-label">最感兴趣的电影类型</label>
             <select name="types_interest" required>
@@ -152,12 +68,60 @@
                 <option value="院线">院线</option>
             </select>
         </div>
-
-        <button type="submit" class="btn-submit">立即注册</button>
+        <button type="submit" class="btn-submit" id="submitBtn">立即注册</button>
     </form>
-
     <a href="/login/" class="login-link">已有账号？返回登录</a>
 </div>
 
+<script>
+// ✅ 需求5：防抖 + AJAX 实时校验用户名，彻底解决中文输入卡顿
+let checkTimer = null;
+const nameInput = document.getElementById('nameInput');
+const usernameTip = document.getElementById('usernameTip');
+const submitBtn = document.getElementById('submitBtn');
+let nameValid = true;
+
+nameInput.addEventListener('input', function () {
+    clearTimeout(checkTimer);
+    const val = this.value.trim();
+    if (!val) {
+        nameInput.classList.remove('is-valid', 'is-invalid');
+        usernameTip.className = 'username-tip';
+        usernameTip.textContent = '';
+        nameValid = true;
+        submitBtn.disabled = false;
+        return;
+    }
+    // 防抖：停止输入 400ms 后再发请求，解决中文输入法卡顿
+    checkTimer = setTimeout(function () {
+        fetch('/check_username/?name=' + encodeURIComponent(val))
+            .then(r => r.json())
+            .then(data => {
+                if (data.exists) {
+                    nameInput.classList.remove('is-valid');
+                    nameInput.classList.add('is-invalid');
+                    usernameTip.className = 'username-tip err';
+                    usernameTip.textContent = '❌ 该用户名已被占用，请换一个';
+                    nameValid = false;
+                    submitBtn.disabled = true;
+                } else {
+                    nameInput.classList.remove('is-invalid');
+                    nameInput.classList.add('is-valid');
+                    usernameTip.className = 'username-tip ok';
+                    usernameTip.textContent = '✅ 用户名可用';
+                    nameValid = true;
+                    submitBtn.disabled = false;
+                }
+            });
+    }, 400);
+});
+
+document.getElementById('regForm').addEventListener('submit', function (e) {
+    if (!nameValid) {
+        e.preventDefault();
+        alert('用户名已被占用，请重新填写！');
+    }
+});
+</script>
 </body>
 </html>
