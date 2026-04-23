@@ -4,7 +4,7 @@ from app01.models import (User, UserManager, Movie, BrowseRecords, MovieRating,
                            MovieLike, MovieFavorite, MovieComment,
                            Carousel, Announcement,
                            ForumPost, ForumComment, ForumPostLike,
-                           ForumReport, UserFollower, FriendRequest, CriticRecommend)
+                           ForumReport, CriticRecommend)
 import time, json, os
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage, InvalidPage
 from django.core.signing import BadSignature
@@ -110,6 +110,37 @@ def reg_critic(request):
         obj.save()
         return redirect("/login/")
     return render(request, "reg_critic.html")
+
+
+def apply_critic(request):
+    current_user = get_current_user(request)
+    if not current_user:
+        return redirect('/login/')
+    if current_user.role == 1:
+        return HttpResponse(
+            "<script>alert('您的申请正在审核中，请耐心等待！'); window.history.back();</script>")
+    if current_user.role == 2:
+        return HttpResponse(
+            "<script>alert('您已经是认证影评人！'); window.history.back();</script>")
+    if request.method == "POST":
+        img_file = request.FILES.get("credential_img")
+        credential_img_path = ""
+        if img_file:
+            save_path = os.path.join('static', 'images', 'credentials', img_file.name)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            with open(save_path, 'wb') as f:
+                for chunk in img_file.chunks():
+                    f.write(chunk)
+            credential_img_path = f"/static/images/credentials/{img_file.name}"
+        current_user.role = 1
+        current_user.credential_img = credential_img_path
+        current_user.save()
+        return HttpResponse(
+            "<script>alert('申请已提交！请等待管理员审核，审核通过后即可使用影评人功能。注意：退出登录后需等审核通过方可重新登录。'); window.location.href='/home/全部/';</script>")
+    return render(request, "apply_critic.html", {
+        "user_name": current_user.name,
+        "current_user": current_user,
+    })
 
 
 def logout(request):
@@ -352,161 +383,6 @@ def home_rating_reco(request, year):
         movie_li = paginator.page(paginator.num_pages)
 
     return render(request, "home_rating_reco.html", {"movie_li": movie_li, "user_name": user_name, "year": year})
-
-
-# ================= 协同过滤算法 =================
-
-from numpy import sqrt
-from texttable import Texttable
-
-
-class CF:
-    def __init__(self, movies, ratings, k=5, n=10):
-        self.movies = movies
-        self.ratings = ratings
-        self.k = k
-        self.n = n
-        self.userDict = {}
-        self.ItemUser = {}
-        self.neighbors = []
-        self.recommandList = []
-        self.cost = 0.0
-
-    def recommendByUser(self, userId):
-        self.formatRate()
-        # ✅ 需求10：用户不在 userDict 中时给出友好提示
-        if userId not in self.userDict:
-            return False
-        self.n = len(self.userDict[userId])
-        self.getNearestNeighbor(userId)
-        self.getrecommandList(userId)
-        return True
-
-    def getrecommandList(self, userId):
-        self.recommandList = []
-        recommandDict = {}
-        for neighbor in self.neighbors:
-            movies = self.userDict.get(neighbor[1], [])
-            for movie in movies:
-                if movie[0] in recommandDict:
-                    recommandDict[movie[0]] += neighbor[0]
-                else:
-                    recommandDict[movie[0]] = neighbor[0]
-        for key in recommandDict:
-            self.recommandList.append([recommandDict[key], key])
-        self.recommandList.sort(reverse=True)
-        self.recommandList = self.recommandList[:self.n]
-
-    def formatRate(self):
-        self.userDict = {}
-        self.ItemUser = {}
-        for i in self.ratings:
-            temp = (i[1], float(i[2]) / 5)
-            if i[0] in self.userDict:
-                self.userDict[i[0]].append(temp)
-            else:
-                self.userDict[i[0]] = [temp]
-            if i[1] in self.ItemUser:
-                self.ItemUser[i[1]].append(i[0])
-            else:
-                self.ItemUser[i[1]] = [i[0]]
-
-    def getNearestNeighbor(self, userId):
-        neighbors = []
-        self.neighbors = []
-        for i in self.userDict.get(userId, []):
-            for j in self.ItemUser.get(i[0], []):
-                if j != userId and j not in neighbors:
-                    neighbors.append(j)
-        for i in neighbors:
-            dist = self.getCost(userId, i)
-            self.neighbors.append([dist, i])
-        self.neighbors.sort(reverse=True)
-        self.neighbors = self.neighbors[:self.k]
-
-    def formatuserDict(self, userId, l):
-        user = {}
-        for i in self.userDict.get(userId, []):
-            user[i[0]] = [i[1], 0]
-        for j in self.userDict.get(l, []):
-            if j[0] not in user:
-                user[j[0]] = [0, j[1]]
-            else:
-                user[j[0]][1] = j[1]
-        return user
-
-    def getCost(self, userId, l):
-        user = self.formatuserDict(userId, l)
-        x, y, z = 0.0, 0.0, 0.0
-        for k, v in user.items():
-            x += float(v[0]) * float(v[0])
-            y += float(v[1]) * float(v[1])
-            z += float(v[0]) * float(v[1])
-        if z == 0.0:
-            return 0
-        return z / sqrt(x * y)
-
-    def showTable(self):
-        neighbors_id = [i[1] for i in self.neighbors]
-        rows = []
-        for item in self.recommandList:
-            for i in self.movies:
-                if i[0] == item[1]:
-                    movie = list(i)
-                    fromID = [i for i in self.ItemUser.get(item[1], []) if i in neighbors_id]
-                    movie.append(fromID)
-                    rows.append(movie)
-                    break
-        return rows
-
-
-# ✅ 需求10：修复 KeyError，用户无评分记录时展示兜底推荐
-def home_algorithm_reco(request):
-    current_user = get_current_user(request)
-    if not current_user:
-        return redirect('/login/')
-    user_name = current_user.name
-    user_id = current_user.id
-
-    movies = []
-    for movie in Movie.objects.all():
-        movies.append([str(movie.id), movie.movie_name, movie.movie_type])
-
-    ratings = []
-    for rating in MovieRating.objects.all():
-        ratings.append([rating.user_id, rating.movie_id, rating.rating])
-
-    result = []
-    try:
-        demo = CF(movies, ratings, k=20)
-        success = demo.recommendByUser(str(user_id))
-        if success:
-            li = demo.showTable()
-            for i in li:
-                obj = Movie.objects.filter(id=i[0]).first()
-                if obj:
-                    result.append(obj)
-    except Exception as e:
-        print(f"CF算法异常: {e}")
-
-    # 兜底：没有推荐结果时，按兴趣类型推荐
-    if not result:
-        result = list(Movie.objects.filter(movie_type__icontains=current_user.types_interest)[:20])
-    if not result:
-        result = list(Movie.objects.all().order_by('-id')[:20])
-
-    paginator = Paginator(result[:20], 12)
-    page = request.GET.get('page')
-    try:
-        movie_li = paginator.page(page)
-    except PageNotAnInteger:
-        movie_li = paginator.page(1)
-    except InvalidPage:
-        return HttpResponse('找不到页面的内容')
-    except EmptyPage:
-        movie_li = paginator.page(paginator.num_pages)
-
-    return render(request, "home_algorithm_reco.html", {"movie_li": movie_li, "user_name": user_name})
 
 
 def home_my_browse(request):
@@ -1175,32 +1051,15 @@ def delete_my_post(request, post_id):
     return redirect("/home_my_posts/")
 
 
-# ================= 需求4：关注/好友系统 =================
+# ================= 需求4：用户主页 =================
 
 def user_profile(request, user_id):
-    """查看用户主页"""
     current_user = get_current_user(request)
     user_name = current_user.name if current_user else None
     profile_user = User.objects.filter(id=user_id).first()
     if not profile_user:
         return HttpResponse("用户不存在")
 
-    # 关注统计
-    following_count = UserFollower.objects.filter(follower_id=str(user_id)).count()
-    followers_count = UserFollower.objects.filter(following_id=str(user_id)).count()
-    is_following = (current_user and
-                    UserFollower.objects.filter(follower_id=str(current_user.id),
-                                                following_id=str(user_id)).exists())
-    # 好友申请状态
-    friend_status = None
-    if current_user and str(current_user.id) != str(user_id):
-        req = FriendRequest.objects.filter(
-            from_user_id=str(current_user.id), to_user_id=str(user_id)
-        ).first()
-        if req:
-            friend_status = req.status  # 0=待处理, 1=已接受, 2=已拒绝
-
-    # 该用户的帖子
     user_posts = ForumPost.objects.filter(user_id=str(user_id)).order_by("-created_at")[:5]
     for post in user_posts:
         post.comment_count = ForumComment.objects.filter(post_id=str(post.id)).count()
@@ -1209,108 +1068,5 @@ def user_profile(request, user_id):
         "profile_user": profile_user,
         "user_name": user_name,
         "current_user": current_user,
-        "following_count": following_count,
-        "followers_count": followers_count,
-        "is_following": is_following,
-        "friend_status": friend_status,
         "user_posts": user_posts,
     })
-
-
-def follow_user(request, user_id):
-    """关注/取消关注用户"""
-    current_user = get_current_user(request)
-    if not current_user:
-        return redirect('/login/')
-    if str(current_user.id) == str(user_id):
-        return redirect(f"/user_profile/{user_id}/")
-
-    ex = UserFollower.objects.filter(follower_id=str(current_user.id), following_id=str(user_id))
-    if ex:
-        ex.delete()  # 取消关注
-    else:
-        UserFollower.create(str(current_user.id), str(user_id)).save()  # 关注
-
-    referer = request.META.get('HTTP_REFERER', f'/user_profile/{user_id}/')
-    return redirect(referer)
-
-
-def send_friend_request(request, user_id):
-    """发送好友申请"""
-    current_user = get_current_user(request)
-    if not current_user:
-        return redirect('/login/')
-    if str(current_user.id) == str(user_id):
-        return redirect(f"/user_profile/{user_id}/")
-
-    # 检查是否已发送过（且未被拒绝）
-    exists = FriendRequest.objects.filter(
-        from_user_id=str(current_user.id), to_user_id=str(user_id), status=0
-    ).exists()
-    if not exists:
-        msg = request.POST.get("message", "") if request.method == "POST" else ""
-        FriendRequest.create(str(current_user.id), str(user_id), msg).save()
-
-    return redirect(f"/user_profile/{user_id}/")
-
-
-def my_friend_requests(request):
-    """我收到的好友申请"""
-    current_user = get_current_user(request)
-    if not current_user:
-        return redirect('/login/')
-
-    # 收到的申请
-    received = FriendRequest.objects.filter(to_user_id=str(current_user.id), status=0).order_by("-created_at")
-    for req in received:
-        from_user = User.objects.filter(id=req.from_user_id).first()
-        req.from_user_name = from_user.name if from_user else "未知用户"
-        req.from_user_role = from_user.role if from_user else 0
-        req.from_user_obj = from_user
-
-    # 我关注的人
-    following_list = UserFollower.objects.filter(follower_id=str(current_user.id))
-    following_users = []
-    for f in following_list:
-        u = User.objects.filter(id=f.following_id).first()
-        if u:
-            following_users.append(u)
-
-    # 关注我的人
-    followers_list = UserFollower.objects.filter(following_id=str(current_user.id))
-    follower_users = []
-    for f in followers_list:
-        u = User.objects.filter(id=f.follower_id).first()
-        if u:
-            follower_users.append(u)
-
-    return render(request, "my_friends.html", {
-        "user_name": current_user.name,
-        "current_user": current_user,
-        "received_requests": received,
-        "following_users": following_users,
-        "follower_users": follower_users,
-    })
-
-
-def handle_friend_request(request, req_id, action):
-    """处理好友申请 action: accept / reject"""
-    current_user = get_current_user(request)
-    if not current_user:
-        return redirect('/login/')
-    req = FriendRequest.objects.filter(id=req_id, to_user_id=str(current_user.id)).first()
-    if req:
-        if action == "accept":
-            req.status = 1
-            req.save()
-            # 互相关注
-            if not UserFollower.objects.filter(follower_id=str(current_user.id),
-                                                following_id=req.from_user_id).exists():
-                UserFollower.create(str(current_user.id), req.from_user_id).save()
-            if not UserFollower.objects.filter(follower_id=req.from_user_id,
-                                                following_id=str(current_user.id)).exists():
-                UserFollower.create(req.from_user_id, str(current_user.id)).save()
-        elif action == "reject":
-            req.status = 2
-            req.save()
-    return redirect("/my_friend_requests/")

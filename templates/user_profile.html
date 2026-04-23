@@ -79,39 +79,11 @@
                 {% if profile_user.role == 1 %}<span class="profile-badge" style="background:#1890ff;">审核中</span>{% endif %}
             </div>
             <div class="profile-stats">
-                <div class="stat-item"><div class="stat-num">{{ following_count }}</div><div class="stat-label">关注</div></div>
-                <div class="stat-item"><div class="stat-num">{{ followers_count }}</div><div class="stat-label">粉丝</div></div>
                 <div class="stat-item"><div class="stat-num">{{ user_posts|length }}</div><div class="stat-label">动态</div></div>
             </div>
 
-            {% if current_user and current_user.id != profile_user.id %}
-            <div class="profile-actions">
-                <!-- 关注/取消关注 -->
-                <a href="/follow_user/{{ profile_user.id }}/">
-                    {% if is_following %}
-                    <button class="btn-follow unfollow"><i class="fa fa-user-times"></i> 已关注</button>
-                    {% else %}
-                    <button class="btn-follow follow"><i class="fa fa-user-plus"></i> 关注</button>
-                    {% endif %}
-                </a>
-
-                <!-- 好友申请 -->
-                {% if friend_status == None %}
-                <form action="/send_friend_request/{{ profile_user.id }}/" method="post" style="margin:0;">
-                    <button type="submit" class="btn-friend"><i class="fa fa-handshake-o"></i> 申请好友</button>
-                </form>
-                {% elif friend_status == 0 %}
-                <button class="btn-friend pending" disabled><i class="fa fa-clock-o"></i> 申请中</button>
-                {% elif friend_status == 1 %}
-                <button class="btn-friend accepted" disabled><i class="fa fa-check"></i> 已是好友</button>
-                {% elif friend_status == 2 %}
-                <form action="/send_friend_request/{{ profile_user.id }}/" method="post" style="margin:0;">
-                    <button type="submit" class="btn-friend"><i class="fa fa-redo"></i> 重新申请</button>
-                </form>
-                {% endif %}
-            </div>
-            {% elif current_user and current_user.id == profile_user.id %}
-            <a href="/my_friend_requests/" style="font-size:13px; color:var(--blue);"><i class="fa fa-users"></i> 管理好友与关注</a>
+            {% if current_user and current_user.id == profile_user.id %}
+            <a href="/home/全部/" style="font-size:13px; color:var(--blue);"><i class="fa fa-home"></i> 返回大厅</a>
             {% endif %}
         </div>
     </div>

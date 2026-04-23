@@ -81,7 +81,6 @@
             {% if current_user %}
             <a href="/home_reco/">猜你喜欢</a>
             <a href="/home_rating_reco/0/">高分必看</a>
-            <a href="/home_algorithm_reco/">智能发现</a>
             {% endif %}
             <a href="/forum_index/">🔥 社区</a>
             <a href="/critic_recommend_list/">⭐ 影评人推荐</a>
@@ -97,10 +96,6 @@
 
     <div class="nav-right">
         {% if current_user %}
-        <!-- ✅ 好友/关注快捷入口 -->
-        <a href="/my_friend_requests/" title="好友与关注" style="color:#1890ff; font-size:20px; line-height:1;">
-            <i class="fa fa-users"></i>
-        </a>
         <div class="dropdown">
             <div class="user-menu" data-toggle="dropdown">
                 <img src="{% static 'images/zqz.png' %}" alt="头像"/>
@@ -111,7 +106,7 @@
                 <li><a href="/home_my_favorites/"><i class="fa fa-star" style="margin-right:8px; color:#f5c518;"></i> 我的收藏</a></li>
                 <li><a href="/home_my_likes/"><i class="fa fa-thumbs-up" style="margin-right:8px; color:#fb7299;"></i> 我的点赞</a></li>
                 <li><a href="/home_my_posts/"><i class="fa fa-comment" style="margin-right:8px; color:#52c41a;"></i> 我的发帖</a></li>
-                <li><a href="/my_friend_requests/"><i class="fa fa-users" style="margin-right:8px; color:#1890ff;"></i> 关注与好友</a></li>
+                <li><a href="/apply_critic/" style="color:#faad14;"><i class="fa fa-id-card-o" style="margin-right:8px;"></i> 申请成为影评人</a></li>
                 <li role="separator" class="divider"></li>
                 <li><a href="/logout/" style="color:#fb7299;"><i class="fa fa-sign-out" style="margin-right:8px;"></i> 退出登录</a></li>
             </ul>

@@ -10,6 +10,7 @@ urlpatterns = [
     re_path(r'^login/', views.login),
     re_path(r'^reg/', views.reg),
     re_path(r'^reg_critic/', views.reg_critic),
+    re_path(r'^apply_critic/', views.apply_critic),
     re_path(r'^logout/', views.logout),
     # ✅ 需求5：用户名实时校验接口
     re_path(r'^check_username/', views.check_username),
@@ -19,7 +20,6 @@ urlpatterns = [
     re_path(r'^home_movie_detail/(\d+)/', views.home_movie_detail),
     re_path(r'^home_reco/', views.home_reco),
     re_path(r'^home_rating_reco/(\d+)', views.home_rating_reco),
-    re_path(r'^home_algorithm_reco/', views.home_algorithm_reco),
     re_path(r'^home_my_browse/', views.home_my_browse),
     re_path(r'^home_my_favorites/', views.home_my_favorites),
     re_path(r'^home_my_likes/', views.home_my_likes),
@@ -95,10 +95,6 @@ urlpatterns = [
     # ✅ 需求8：删除论坛评论
     re_path(r'^delete_forum_comment/(\d+)/', views.delete_forum_comment),
 
-    # ===== 需求4：关注/好友系统 =====
+    # ===== 需求4：用户主页 =====
     re_path(r'^user_profile/(\d+)/', views.user_profile),
-    re_path(r'^follow_user/(\d+)/', views.follow_user),
-    re_path(r'^send_friend_request/(\d+)/', views.send_friend_request),
-    re_path(r'^my_friend_requests/', views.my_friend_requests),
-    re_path(r'^handle_friend_request/(\d+)/(accept|reject)/', views.handle_friend_request),
 ]
